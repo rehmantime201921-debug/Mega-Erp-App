@@ -33,6 +33,11 @@ jobs:
               open(p,'w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n<color name="ic_launcher_background">#0A1646</color>\n</resources>\n')
           print('icons done')
           PY
+      - name: Stamp auto-update URL (GitHub raw link of www/app.html)
+        run: |
+          URL="https://raw.githubusercontent.com/${{ github.repository }}/${{ github.event.repository.default_branch }}/www/app.html"
+          sed -i "s|__UPDATE_URL__|$URL|; s|__BUILD_ID__|${{ github.run_id }}|" www/index.html
+          grep -n "raw.githubusercontent" www/index.html
       - run: npx cap sync android
       - run: cd android && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
