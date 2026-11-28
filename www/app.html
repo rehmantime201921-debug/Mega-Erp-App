@@ -257,6 +257,7 @@ function loginView(){
     <div style="flex:1"><label>Port</label><input id="lp" inputmode="numeric" placeholder="8765" value="${esc(c.port||'8765')}"></div></div>
     <div style="margin-top:18px"><button class="btn" id="go" data-a="connect">Connect</button></div>${S.conn?'<div style="margin-top:10px"><button class="btn alt" data-a="canceladd">Cancel</button></div>':''}
     <div class="err" id="lerr">${esc(S.err)}</div>
+    <div class="hint" style="text-align:center;margin:0 0 6px">App update no. ${APP_VERSION}</div>
     <div class="hint"><b>Machine ID:</b> software &gt; License page. <b>Password:</b> you choose it yourself on the main computer: MEGA ERP &gt; Setup (Ctrl+Shift+F9) &gt; Main computer &gt; Code. The address and port are shown there too. Outside the shop (any internet): use the Tailscale address (100.x.x.x) or the https link from Cloudflare Tunnel as Computer address. Inside the shop: the Wi-Fi address (192.168.x.x).</div>
   </div>`}
 function topbar(){
@@ -497,8 +498,9 @@ function applyTheme(t){const r=document.documentElement;if(t==='light'||t==='dar
 function markTheme(){let t='auto';try{t=localStorage.getItem('mega_theme')||'auto'}catch(e){}document.querySelectorAll('[data-a="theme"]').forEach(b=>b.classList.toggle('on',b.dataset.v===t))}
 try{applyTheme(localStorage.getItem('mega_theme')||'auto')}catch(e){}
 /* ---------- auto-update (works with the loader in index.html) ---------- */
+const APP_VERSION='1.3',APP_DATE='28 Nov 2026'; /* bump on every new app.html */
 function okOta(){try{window.__otaOk&&window.__otaOk()}catch(e){}}
-function otaInfo(){try{const i=window.__otaInfo&&window.__otaInfo();if(!i)return 'Auto-update not available';return 'Version '+String(i.hash).split('-')[0].toUpperCase()+(i.last?' - checked '+tlabel(new Date(+i.last).toISOString()):'')}catch(e){return ''}}
+function otaInfo(){const v='Update no. '+APP_VERSION+' ('+APP_DATE+')';try{const i=window.__otaInfo&&window.__otaInfo();return v+(i&&i.last?' - last checked '+tlabel(new Date(+i.last).toISOString()):'')}catch(e){return v}}
 async function otaCheck(btn){
   if(!window.__otaCheckNow){btn.textContent='Not available';return}
   btn.disabled=true;btn.textContent='Checking...';
