@@ -11,102 +11,111 @@
 <title>MEGA ERP Owner</title>
 <style>
 :root{
-  --bg:#f3f5fa;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#e5e9f2;
-  --brand:#0a1646;--acc:#0f9d8a;--acc2:#e6f6f3;--good:#0f9d58;--bad:#dc2626;--warn:#d97706;
-  --shadow:0 1px 2px rgba(15,23,42,.06),0 4px 14px rgba(15,23,42,.05);
+  --bg:#f4f6fa;--card:#fff;--ink:#101828;--mut:#667085;--line:#e4e7ec;
+  --brand:#0b1f4b;--acc:#1d4ed8;--acc2:#eaf0ff;--good:#067647;--bad:#b42318;--warn:#b54708;
+  --onacc:#fff;--shadow:0 1px 2px rgba(16,24,40,.05),0 2px 8px rgba(16,24,40,.04);
 }
 @media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){--bg:#0b1020;--card:#141b30;--ink:#e8ecf7;--mut:#93a0bd;--line:#232c47;--acc:#2dd4bf;--acc2:#12312f;--good:#34d399;--bad:#f87171;--warn:#fbbf24;--shadow:none}
+  :root:not([data-theme="light"]){--bg:#0b1220;--card:#121a2c;--ink:#eef2f9;--mut:#98a2b3;--line:#222d45;--acc:#6ea8ff;--acc2:#13203d;--good:#3ddc97;--bad:#ff8a80;--warn:#fdb022;--onacc:#0b1220;--shadow:none}
 }
-:root[data-theme="dark"]{--bg:#0b1020;--card:#141b30;--ink:#e8ecf7;--mut:#93a0bd;--line:#232c47;--acc:#2dd4bf;--acc2:#12312f;--good:#34d399;--bad:#f87171;--warn:#fbbf24;--shadow:none}
+:root[data-theme="dark"]{--bg:#0b1220;--card:#121a2c;--ink:#eef2f9;--mut:#98a2b3;--line:#222d45;--acc:#6ea8ff;--acc2:#13203d;--good:#3ddc97;--bad:#ff8a80;--warn:#fdb022;--onacc:#0b1220;--shadow:none}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
 button{font:inherit;color:inherit}
-header.top{position:sticky;top:0;z-index:20;background:var(--brand);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+header.top{position:sticky;top:0;z-index:20;background:var(--brand);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.08)}
 header.top .t{flex:1;min-width:0}
-header.top h1{margin:0;font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header.top small{display:flex;align-items:center;gap:6px;font-size:12px;opacity:.85}
-.dot{width:8px;height:8px;border-radius:50%;background:#94a3b8;display:inline-block}
-.dot.on{background:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.25)}
-.dot.off{background:#f87171}
-.ib{background:rgba(255,255,255,.12);border:0;color:#fff;width:38px;height:38px;border-radius:12px;font-size:18px;cursor:pointer}
+header.top h1{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.top small{display:flex;align-items:center;gap:6px;font-size:12px;opacity:.8}
+.dot{width:8px;height:8px;border-radius:50%;background:#98a2b3;display:inline-block}
+.dot.on{background:#32d583;box-shadow:0 0 0 3px rgba(50,213,131,.22)}
+.dot.off{background:#f97066}
+.ib{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.10);color:#fff;width:38px;height:38px;border-radius:10px;font-size:18px;cursor:pointer}
+.ib:active{background:rgba(255,255,255,.2)}
 main{padding:14px 16px;max-width:760px;margin:0 auto}
-.card{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:14px;margin-bottom:12px;border:1px solid var(--line)}
-.card h2{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
-.hero{background:linear-gradient(135deg,#0a1646,#14307a 60%,#0f766e);color:#fff;border:0}
-.hero .lbl{font-size:13px;opacity:.8}
-.hero .big{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:2px 0}
-.hero .sub{font-size:13px;opacity:.9;display:flex;gap:12px;flex-wrap:wrap}
-.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600}
-.up{background:rgba(52,211,153,.2);color:#34d399}.dn{background:rgba(248,113,113,.2);color:#f87171}
+.card{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:16px;margin-bottom:12px;border:1px solid var(--line)}
+.card h2{margin:0 0 12px;font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.07em}
+.hero{background:linear-gradient(135deg,#0b1f4b,#173a85);color:#fff;border:0;padding:18px}
+.hero .lbl{font-size:12px;opacity:.75;text-transform:uppercase;letter-spacing:.07em;font-weight:600}
+.hero .big{font-size:34px;font-weight:700;letter-spacing:-.025em;margin:4px 0 6px}
+.hero .sub{font-size:13px;opacity:.95;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600}
+.up{background:rgba(50,213,131,.18);color:#6ee7a8}.dn{background:rgba(249,112,102,.2);color:#fda29b}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:var(--shadow)}
-.kpi span{display:block;font-size:12px;color:var(--mut)}
-.kpi b{display:block;font-size:20px;margin-top:2px;letter-spacing:-.01em}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow)}
+.kpi span{display:block;font-size:12px;color:var(--mut);font-weight:500}
+.kpi b{display:block;font-size:19px;font-weight:700;margin-top:3px;letter-spacing:-.015em}
 .kpi.tap{cursor:pointer}
+.kpi.tap:active{background:var(--acc2)}
 .good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}.mut{color:var(--mut)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);padding:7px 14px;border-radius:99px;font-size:13px;font-weight:600;cursor:pointer;color:var(--mut)}
 .chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
-@media (prefers-color-scheme:dark){.chip.on{background:var(--acc);border-color:var(--acc);color:#04201c}}
-.row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);cursor:default}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chip.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}}
+:root[data-theme="dark"] .chip.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);cursor:default}
 .row:last-child{border-bottom:0}
 .row.tap{cursor:pointer}
+.row.tap:active{background:var(--acc2)}
 .row .m{flex:1;min-width:0}
 .row .m b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .m small{color:var(--mut);font-size:12px}
 .row .r{text-align:right;white-space:nowrap}
-.row .r b{display:block}
+.row .r b{display:block;font-weight:600}
 .row .r small{color:var(--mut);font-size:12px}
-.badge{font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;margin-left:6px;vertical-align:1px}
-.b-ret{background:#fee2e2;color:#b91c1c}.b-cr{background:#fef3c7;color:#92400e}.b-ex{background:#fee2e2;color:#b91c1c}.b-soon{background:#fef3c7;color:#92400e}.b-low{background:#e0e7ff;color:#3730a3}
-.seg{display:flex;background:var(--line);border-radius:12px;padding:3px;margin-bottom:12px}
-.seg button{flex:1;border:0;background:none;padding:8px 4px;border-radius:10px;font-weight:600;font-size:13px;color:var(--mut);cursor:pointer}
+.badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:1px}
+.b-ret{background:#fee4e2;color:#b42318}.b-cr{background:#fef0c7;color:#93370d}.b-ex{background:#fee4e2;color:#b42318}.b-soon{background:#fef0c7;color:#93370d}.b-low{background:#e0eaff;color:#2d3fa8}
+.seg{display:flex;background:var(--line);border-radius:10px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;padding:8px 4px;border-radius:8px;font-weight:600;font-size:13px;color:var(--mut);cursor:pointer}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
-input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;width:100%}
+input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 12px;width:100%}
+input:focus,select:focus{outline:2px solid var(--acc);outline-offset:-1px;border-color:var(--acc)}
 .search{margin-bottom:10px}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th{text-align:left;color:var(--mut);font-weight:600;font-size:11px;text-transform:uppercase;padding:6px 4px;border-bottom:1px solid var(--line)}
-td{padding:8px 4px;border-bottom:1px solid var(--line)}
+th{text-align:left;color:var(--mut);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding:6px 4px;border-bottom:1px solid var(--line)}
+td{padding:9px 4px;border-bottom:1px solid var(--line)}
 td.n,th.n{text-align:right;white-space:nowrap}
 tr:last-child td{border-bottom:0}
 nav.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
-nav.bar button{flex:1;border:0;background:none;padding:8px 0 7px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mut);cursor:pointer}
-nav.bar button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-nav.bar button.on{color:var(--acc)}
-.sheet-bg{position:fixed;inset:0;background:rgba(2,6,23,.55);z-index:50;display:none}
+nav.bar button{flex:1;border:0;background:none;padding:9px 0 7px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mut);cursor:pointer;box-shadow:inset 0 2px 0 transparent}
+nav.bar button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.bar button.on{color:var(--acc);box-shadow:inset 0 2px 0 var(--acc)}
+.sheet-bg{position:fixed;inset:0;background:rgba(10,16,32,.55);z-index:50;display:none}
 .sheet-bg.on{display:block}
-.sheet{position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:6px 16px calc(20px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
-.sheet .grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:8px auto 12px}
-.sheet h3{margin:0 0 2px;font-size:18px}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:6px 16px calc(20px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+.sheet .grab{width:40px;height:4px;border-radius:9px;background:var(--line);margin:8px auto 14px}
+.sheet h3{margin:0 0 2px;font-size:18px;font-weight:600;letter-spacing:-.01em}
 .empty{text-align:center;color:var(--mut);padding:26px 8px}
-.banner{background:#fef3c7;color:#92400e;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px}
-.more{display:block;width:100%;border:1px dashed var(--line);background:none;border-radius:12px;padding:10px;color:var(--mut);font-weight:600;margin-top:8px;cursor:pointer}
-.btn{background:var(--brand);color:#fff;border:0;border-radius:12px;padding:13px 16px;font-weight:700;width:100%;cursor:pointer;font-size:15px}
+.banner{background:#fef0c7;color:#93370d;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.more{display:block;width:100%;border:1px dashed var(--line);background:none;border-radius:10px;padding:10px;color:var(--mut);font-weight:600;margin-top:8px;cursor:pointer}
+.btn{background:var(--brand);color:#fff;border:0;border-radius:10px;padding:13px 16px;font-weight:600;width:100%;cursor:pointer;font-size:15px}
+.btn:active{opacity:.88}
+:root[data-theme="dark"] .btn:not(.alt){background:var(--acc);color:var(--onacc)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn:not(.alt){background:var(--acc);color:var(--onacc)}}
 .btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .btn[disabled]{opacity:.6}
 .login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:24px;max-width:460px;margin:0 auto}
-.login .logo{width:210px;max-width:70%;height:auto;margin:0 auto 18px;display:block;filter:drop-shadow(0 6px 18px rgba(30,64,175,.25))}
+.login .logo{width:200px;max-width:70%;height:auto;margin:0 auto 20px;display:block}
 .login h1,.login p{text-align:center}
-.hlogo{width:40px;height:40px;border-radius:12px;background:#fff;padding:3px;object-fit:contain;flex:none}
-.login h1{margin:0 0 4px;font-size:26px}
+.hlogo{width:38px;height:38px;border-radius:10px;background:#fff;padding:3px;object-fit:contain;flex:none}
+.login h1{margin:0 0 4px;font-size:24px;font-weight:700;letter-spacing:-.02em}
 .login p{margin:0 0 18px;color:var(--mut)}
-.login label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:12px 0 5px}
+.login label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:12px 0 5px;text-transform:uppercase;letter-spacing:.05em}
 .err{color:var(--bad);font-size:13px;margin-top:10px;min-height:18px}
 .hint{font-size:12px;color:var(--mut);margin-top:14px}
 .bars{display:flex;align-items:flex-end;gap:6px;height:120px}
 .bars .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
-.bars .c i{display:block;width:100%;max-width:34px;border-radius:6px 6px 2px 2px;background:var(--acc);min-height:2px}
-.bars .c.today i{background:var(--brand)}
-@media (prefers-color-scheme:dark){.bars .c.today i{background:#818cf8}}
+.bars .c i{display:block;width:100%;max-width:34px;border-radius:5px 5px 2px 2px;background:var(--acc);opacity:.4;min-height:2px}
+.bars .c.today i{opacity:1}
 .bars .c span{font-size:10px;color:var(--mut);margin-top:4px;white-space:nowrap}
 .bars .c em{font-style:normal;font-size:9px;color:var(--mut);margin-bottom:2px;white-space:nowrap}
-.sumrow{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)}
+.share{height:5px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
+.share i{display:block;height:100%;background:var(--acc);border-radius:3px}
+.sumrow{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
 .sumrow:last-child{border-bottom:0}
-.sumrow.t{font-weight:800;font-size:16px}
-.skel{height:90px;border-radius:16px;background:linear-gradient(90deg,var(--line),var(--card),var(--line));background-size:200% 100%;animation:sk 1.2s infinite;margin-bottom:12px}
+.sumrow.t{font-weight:700;font-size:16px}
+.skel{height:90px;border-radius:14px;background:linear-gradient(90deg,var(--line),var(--card),var(--line));background-size:200% 100%;animation:sk 1.2s infinite;margin-bottom:12px}
 @keyframes sk{to{background-position:-200% 0}}
 </style>
 </head>
@@ -135,7 +144,7 @@ const dd=d=>Math.floor((new Date(d)-new Date(td()))/864e5);
 
 /* ---------- connection ---------- */
 const S={conn:null,db:null,rev:-1,ts:0,online:false,tab:'home',rg:{sales:'today',rep:'7d'},cust:{sales:['',''],rep:['','']},
-  stockSeg:'all',q:'',khata:'C',lim:{stock:80,sales:60,khata:80},repTop:'rev',err:'',cached:false};
+  stockSeg:'all',q:'',khata:'C',lim:{stock:80,sales:10,khata:80},repTop:'rev',err:'',cached:false};
 let SHOPS=[];try{SHOPS=JSON.parse(localStorage.getItem('mega_shops')||'[]')||[]}catch(e){SHOPS=[]}
 if(!SHOPS.length){try{const o=JSON.parse(localStorage.getItem('mega_conn')||'null');if(o){o.id='s'+Date.now();SHOPS=[o]}}catch(e){}}
 try{const aid=localStorage.getItem('mega_active');S.conn=SHOPS.find(x=>x.id===aid)||SHOPS[0]||null}catch(e){S.conn=SHOPS[0]||null}
@@ -189,7 +198,7 @@ async function idbGet(id){try{const d=await idb();return await new Promise(res=>
 
 /* ---------- calculations (same rules as the desktop dashboard) ---------- */
 function inRange(k,r){return k>=r[0]&&k<=r[1]}
-function rangeOf(key,store){const t=td();switch(key){case'today':return[t,t];case'yday':return[addDays(t,-1),addDays(t,-1)];case'7d':return[addDays(t,-6),t];case'30d':return[addDays(t,-29),t];case'month':return[t.slice(0,8)+'01',t];case'custom':{const c=S.cust[store];return[c[0]||t,c[1]||t]}}return[t,t]}
+function rangeOf(key,store){const t=td();switch(key){case'today':return[t,t];case'yday':return[addDays(t,-1),addDays(t,-1)];case'7d':return[addDays(t,-6),t];case'30d':return[addDays(t,-29),t];case'month':return[t.slice(0,8)+'01',t];case'all':{let m='';S.db.sales.forEach(x=>{const k=dk(x);if(k&&(!m||k<m))m=k});return[m||t,t]}case'custom':{const c=S.cust[store];return[c[0]||t,c[1]||t]}}return[t,t]}
 function salesIn(r){return S.db.sales.filter(s=>inRange(dk(s),r))}
 function agg(list){
   const a={bills:0,rets:0,gross:0,ret:0,net:0,profit:0,paid:0,disc:0,credit:0};
@@ -199,7 +208,11 @@ function agg(list){
 function topItems(list){
   const m={};list.forEach(s=>{const sg=num(s.total)<0?-1:1;(s.items||[]).forEach(i=>{const k=String(i.name||'?');const o=m[k]||(m[k]={name:k,q:0,rev:0,profit:0});const q=num(i.q)*sg;o.q+=q;o.rev+=q*num(i.sp);o.profit+=q*(num(i.sp)-num(i.cp))})});
   return Object.values(m)}
-function byCashier(list){const m={};list.forEach(s=>{const k=s.by||'-';const o=m[k]||(m[k]={name:k,bills:0,net:0});if(num(s.total)>=0)o.bills++;o.net+=num(s.total)});return Object.values(m).sort((a,b)=>b.net-a.net)}
+function byCashier(list){const m={};list.forEach(s=>{const k=s.by||'-';const o=m[k]||(m[k]={name:k,bills:0,net:0,profit:0});if(num(s.total)>=0)o.bills++;o.net+=num(s.total);o.profit+=num(s.profit)});return Object.values(m).sort((a,b)=>b.net-a.net)}
+function cashRows(cash){
+  const tot=cash.reduce((a,c)=>a+Math.max(0,c.net),0);
+  return cash.map(c=>{const pc=tot>0?Math.max(0,c.net)/tot*100:0,mg=c.net>0?c.profit/c.net*100:0;
+    return `<div class="row ${c.name==='-'?'':'tap'}" ${c.name==='-'?'':`data-a="cashier" data-v="${esc(c.name)}"`}><div class="m"><b>${esc(c.name==='-'?'Unknown user':c.name)}</b><small>${c.bills} bills &middot; ${pc.toFixed(1)}% of total sales</small><div class="share"><i style="width:${Math.min(100,pc).toFixed(1)}%"></i></div></div><div class="r"><b>${money(c.net)}</b><small class="${mg>=0?'good':'bad'}">Margin ${mg.toFixed(1)}% &middot; ${money(c.profit)}</small></div></div>`}).join('')}
 function dayRows(r){const m={};salesIn(r).forEach(s=>{const k=dk(s);(m[k]||(m[k]=[])).push(s)});
   const out=[];for(let k=r[1];k>=r[0];k=addDays(k,-1)){const l=m[k]||[];const a=agg(l);out.push({k,bills:a.bills,net:a.net,profit:a.profit})}return out}
 const bal=id=>r2(S.db.ledger.reduce((a,l)=>l.p==id?a+num(l.a):a,0));
@@ -218,7 +231,7 @@ const ICON={
   rep:'<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>'};
 const TABS=[['home','Home'],['sales','Sales'],['stock','Stock'],['khata','Khata'],['rep','Reports']];
 function chips(opts,cur,act){return '<div class="chips">'+opts.map(o=>`<button class="chip ${cur===o[0]?'on':''}" data-a="${act}" data-v="${o[0]}">${o[1]}</button>`).join('')+'</div>'}
-const RANGES=[['today','Today'],['yday','Yesterday'],['7d','7 days'],['30d','30 days'],['month','This month'],['custom','Custom']];
+const RANGES=[['today','Today'],['yday','Yesterday'],['7d','7 days'],['30d','30 days'],['month','This month'],['all','All bills'],['custom','Custom']];
 function rangeBar(store){
   const cur=S.rg[store];let h=chips(RANGES,cur,'rg:'+store);
   if(cur==='custom'){const c=S.cust[store],t=td();h+=`<div style="display:flex;gap:8px;margin-bottom:10px"><input type="date" data-a="cf:${store}" value="${c[0]||t}"><input type="date" data-a="ct:${store}" value="${c[1]||t}"></div>`}
@@ -282,17 +295,18 @@ function homeView(){
   </div>
   <div class="card"><h2>Stock value</h2><div class="sumrow"><span>At cost</span><b>${money(ss.val)}</b></div><div class="sumrow"><span>At sale price</span><b>${money(ss.retail)}</b></div></div>
   <div class="card"><h2>Top items today</h2>${items.length?items.map(i=>`<div class="row"><div class="m"><b>${esc(i.name)}</b><small>Qty ${i.q}</small></div><div class="r"><b>${money(i.rev)}</b><small class="${i.profit>=0?'good':'bad'}">profit ${money(i.profit)}</small></div></div>`).join(''):'<div class="empty">No sales yet today.</div>'}</div>
-  ${cash.length?`<div class="card"><h2>Today by cashier</h2>${cash.map(c=>`<div class="row"><div class="m"><b>${esc(c.name)}</b><small>${c.bills} bills</small></div><div class="r"><b>${money(c.net)}</b></div></div>`).join('')}</div>`:''}`}
+  ${cash.length?`<div class="card"><h2>Today by user</h2>${cashRows(cash)}</div>`:''}`}
 function salesView(){
   const r=rangeOf(S.rg.sales,'sales'),list=salesIn(r).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))),A=agg(list),q=S.q.trim().toLowerCase();
   const f=q?list.filter(s=>('#'+s.no+' '+(s.cn||'cash')+' '+(s.by||'')).toLowerCase().includes(q)):list;
-  const shown=f.slice(0,S.lim.sales);
+  const A2=q?agg(f):A,shown=f.slice(0,S.lim.sales);
   return rangeBar('sales')+`
-  <div class="grid"><div class="kpi"><span>Net sales</span><b>${money(A.net)}</b></div><div class="kpi"><span>Profit</span><b class="${A.profit>=0?'good':'bad'}">${money(A.profit)}</b></div>
-  <div class="kpi"><span>Bills</span><b>${A.bills}${A.rets?` <small class="mut">+${A.rets} ret</small>`:''}</b></div><div class="kpi"><span>Credit given</span><b>${money(A.credit)}</b></div></div>
+  <div class="grid"><div class="kpi"><span>Net sales</span><b>${money(A2.net)}</b></div><div class="kpi"><span>Profit</span><b class="${A2.profit>=0?'good':'bad'}">${money(A2.profit)}</b></div>
+  <div class="kpi"><span>Bills</span><b>${A2.bills}${A2.rets?` <small class="mut">+${A2.rets} ret</small>`:''}</b></div><div class="kpi"><span>Credit given</span><b>${money(A2.credit)}</b></div></div>
   <input class="search" data-a="q" placeholder="Search bill no, customer, cashier" value="${esc(S.q)}">
   <div class="card" style="padding:4px 14px">${shown.length?shown.map(s=>{const ret=num(s.total)<0,cr=!ret&&num(s.total)-num(s.paid)>0.5;
-    return `<div class="row tap" data-a="bill" data-v="${esc(s.no)}"><div class="m"><b>#${esc(s.no)} &middot; ${esc(s.cn||'Cash sale')}${ret?'<span class="badge b-ret">RETURN</span>':''}${cr?'<span class="badge b-cr">CREDIT</span>':''}</b><small>${r[0]!==r[1]?dlabel(dk(s))+', ':''}${tlabel(s.date)} &middot; ${esc(s.by||'')} &middot; ${(s.items||[]).length} items</small></div><div class="r"><b class="${ret?'bad':''}">${money(s.total)}</b><small class="${num(s.profit)>=0?'good':'bad'}">${money(s.profit)}</small></div></div>`}).join('')+(f.length>shown.length?`<button class="more" data-a="more" data-v="sales">Show more (${f.length-shown.length})</button>`:''):'<div class="empty">No bills in this period.</div>'}</div>`}
+    return `<div class="row tap" data-a="bill" data-v="${esc(s.no)}"><div class="m"><b>#${esc(s.no)} &middot; ${esc(s.cn||'Cash sale')}${ret?'<span class="badge b-ret">RETURN</span>':''}${cr?'<span class="badge b-cr">CREDIT</span>':''}</b><small>${r[0]!==r[1]?(r[0].slice(0,4)!==r[1].slice(0,4)?dk(s):dlabel(dk(s)))+', ':''}${tlabel(s.date)} &middot; ${esc(s.by||'')} &middot; ${(s.items||[]).length} items</small></div><div class="r"><b class="${ret?'bad':''}">${money(s.total)}</b><small class="${num(s.profit)>=0?'good':'bad'}">${money(s.profit)}</small></div></div>`}).join('')+(f.length>shown.length?`<button class="more" data-a="more" data-v="sales">Show 10 more (${f.length-shown.length} left)</button>`:''):'<div class="empty">No bills in this period.</div>'}</div>
+  <div class="mut" style="text-align:center;font-size:12px;margin:-4px 0 10px">Showing ${shown.length} of ${f.length} bills${q?' (filtered)':''}</div>`}
 function billSheet(no){
   const s=S.db.sales.find(x=>String(x.no)===String(no));if(!s)return;
   const ret=num(s.total)<0;
@@ -350,7 +364,7 @@ function repView(){
   <div class="card"><h2>Day-wise</h2><table><tr><th>Date</th><th class="n">Bills</th><th class="n">Net sales</th><th class="n">Profit</th></tr>${days.slice(0,62).map(d=>`<tr><td>${dlabel(d.k)}</td><td class="n">${d.bills}</td><td class="n">${money(d.net)}</td><td class="n ${d.profit>=0?'good':'bad'}">${money(d.profit)}</td></tr>`).join('')}</table></div>
   <div class="card"><h2>Top items</h2><div class="seg"><button class="${S.repTop==='rev'?'on':''}" data-a="top" data-v="rev">By sales</button><button class="${S.repTop==='profit'?'on':''}" data-a="top" data-v="profit">By profit</button></div>
     ${items.length?items.map(i=>`<div class="row"><div class="m"><b>${esc(i.name)}</b><small>Qty ${i.q}</small></div><div class="r"><b>${money(S.repTop==='profit'?i.profit:i.rev)}</b><small>${S.repTop==='profit'?'sales '+money(i.rev):'profit '+money(i.profit)}</small></div></div>`).join(''):'<div class="empty">No sales in this period.</div>'}</div>
-  ${cash.length?`<div class="card"><h2>By cashier</h2>${cash.map(c=>`<div class="row"><div class="m"><b>${esc(c.name)}</b><small>${c.bills} bills</small></div><div class="r"><b>${money(c.net)}</b></div></div>`).join('')}</div>`:''}
+  ${cash.length?`<div class="card"><h2>By user</h2>${cashRows(cash)}</div>`:''}
   ${pur.length?`<div class="card"><h2>Purchases</h2>${pur.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,30).map(p=>{const sp=S.db._p[p.sid];return `<div class="row"><div class="m"><b>#${esc(p.no)} &middot; ${esc(sp?sp.name:'Supplier')}</b><small>${dlabel(dk(p))} &middot; ${(p.items||[]).length} items</small></div><div class="r"><b>${money(p.total)}</b><small>paid ${money(p.paid)}</small></div></div>`}).join('')}</div>`:''}`}
 function settingsSheet(){
   const c=S.conn||{};
@@ -428,16 +442,17 @@ function draw(){
   if(keep){const i=document.querySelector('[data-a="q"]');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
   window.scrollTo(0,sy);
 }
-function setTab(t){const was=S.tab==='all';S.tab=t;S.q='';S.lim={stock:80,sales:60,khata:80};draw();window.scrollTo(0,0);if(was&&t!=='all'){stopAll();startTimer();tick()}}
+function setTab(t){const was=S.tab==='all';S.tab=t;S.q='';S.lim={stock:80,sales:10,khata:80};draw();window.scrollTo(0,0);if(was&&t!=='all'){stopAll();startTimer();tick()}}
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-a]');if(!el||el.tagName==='INPUT')return;
   const a=el.dataset.a,v=el.dataset.v;
   if(a==='tab'){closeSheet();if(el.dataset.k)S.khata=el.dataset.k;setTab(v)}
-  else if(a.startsWith('rg:')){S.rg[a.slice(3)]=v;S.lim.sales=60;draw()}
+  else if(a.startsWith('rg:')){S.rg[a.slice(3)]=v;S.lim.sales=10;draw()}
   else if(a==='stockseg'){S.stockSeg=v;S.tab='stock';S.q='';S.lim.stock=80;draw();window.scrollTo(0,0)}
   else if(a==='khata'){S.khata=v;S.q='';draw()}
   else if(a==='top'){S.repTop=v;draw()}
-  else if(a==='more'){S.lim[v]+=100;draw()}
+  else if(a==='more'){S.lim[v]+=(v==='sales'?10:100);draw()}
+  else if(a==='cashier'){S.rg.sales=S.tab==='rep'?S.rg.rep:'today';if(S.tab==='rep')S.cust.sales=S.cust.rep.slice();S.tab='sales';S.q=v;S.lim.sales=10;draw();window.scrollTo(0,0)}
   else if(a==='bill')billSheet(v);
   else if(a==='party')partySheet(v);
   else if(a==='refresh'){if(S.tab==='all')refreshAll(true);else tick(true)}
