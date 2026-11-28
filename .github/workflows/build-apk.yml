@@ -11,14 +11,28 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - run: npm install
       - run: npx cap add android
-      - name: Allow http (LAN) + app icon
+      - name: Allow http + app icon
         run: |
+          pip install pillow
           M=android/app/src/main/AndroidManifest.xml
           grep -q usesCleartextTraffic $M || sed -i 's/<application/<application android:usesCleartextTraffic="true"/' $M
-          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
-            n=${d%%:*}; s=${d##*:}
-            python3 -c "from PIL import Image;im=Image.open('www/icon-512.png').convert('RGBA').resize(($s,$s));[im.save('android/app/src/main/res/mipmap-$n/'+f) for f in ('ic_launcher.png','ic_launcher_round.png','ic_launcher_foreground.png')]" || true
-          done
+          python3 - <<'PY'
+          from PIL import Image
+          import os,glob
+          R='android/app/src/main/res'
+          src=Image.open('www/icon-512.png').convert('RGBA')
+          for n,s,f in [('mdpi',48,108),('hdpi',72,162),('xhdpi',96,216),('xxhdpi',144,324),('xxxhdpi',192,432)]:
+              d=R+'/mipmap-'+n+'/'
+              im=src.resize((s,s),Image.LANCZOS)
+              im.save(d+'ic_launcher.png'); im.save(d+'ic_launcher_round.png')
+              fg=Image.new('RGBA',(f,f),(0,0,0,0))
+              k=int(f*0.66)
+              fg.paste(src.resize((k,k),Image.LANCZOS),((f-k)//2,(f-k)//2))
+              fg.save(d+'ic_launcher_foreground.png')
+          for p in glob.glob(R+'/values/ic_launcher_background.xml'):
+              open(p,'w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n<color name="ic_launcher_background">#0A1646</color>\n</resources>\n')
+          print('icons done')
+          PY
       - run: npx cap sync android
       - run: cd android && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
