@@ -125,6 +125,8 @@ nav.bar button.on{color:var(--acc);box-shadow:inset 0 2px 0 var(--acc)}
 
 <script>
 "use strict";
+/* old loader versions leave their splash text behind: remove it so the app starts at the top */
+(function(){var b=document.getElementById("boot");if(b&&b.parentNode)b.parentNode.removeChild(b);try{window.scrollTo(0,0)}catch(e){}})();
 /* ===== MEGA ERP Owner - read-only live viewer =====
    Talks to the ERP's built-in server (Setup > Main computer). Only GET /rev and GET /db are used.
    The app NEVER calls /commit, so it cannot change any data. */
@@ -498,7 +500,7 @@ function applyTheme(t){const r=document.documentElement;if(t==='light'||t==='dar
 function markTheme(){let t='auto';try{t=localStorage.getItem('mega_theme')||'auto'}catch(e){}document.querySelectorAll('[data-a="theme"]').forEach(b=>b.classList.toggle('on',b.dataset.v===t))}
 try{applyTheme(localStorage.getItem('mega_theme')||'auto')}catch(e){}
 /* ---------- auto-update (works with the loader in index.html) ---------- */
-const APP_VERSION='1.3',APP_DATE='28 Nov 2026'; /* bump on every new app.html */
+const APP_VERSION='1.4',APP_DATE='28 Nov 2026'; /* bump on every new app.html */
 function okOta(){try{window.__otaOk&&window.__otaOk()}catch(e){}}
 function otaInfo(){const v='Update no. '+APP_VERSION+' ('+APP_DATE+')';try{const i=window.__otaInfo&&window.__otaInfo();return v+(i&&i.last?' - last checked '+tlabel(new Date(+i.last).toISOString()):'')}catch(e){return v}}
 async function otaCheck(btn){
