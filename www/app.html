@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1646">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>MEGA ERP Owner</title>
+<style>
+:root{
+  --bg:#f3f5fa;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#e5e9f2;
+  --brand:#0a1646;--acc:#0f9d8a;--acc2:#e6f6f3;--good:#0f9d58;--bad:#dc2626;--warn:#d97706;
+  --shadow:0 1px 2px rgba(15,23,42,.06),0 4px 14px rgba(15,23,42,.05);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#0b1020;--card:#141b30;--ink:#e8ecf7;--mut:#93a0bd;--line:#232c47;--acc:#2dd4bf;--acc2:#12312f;--good:#34d399;--bad:#f87171;--warn:#fbbf24;--shadow:none}
+}
+:root[data-theme="dark"]{--bg:#0b1020;--card:#141b30;--ink:#e8ecf7;--mut:#93a0bd;--line:#232c47;--acc:#2dd4bf;--acc2:#12312f;--good:#34d399;--bad:#f87171;--warn:#fbbf24;--shadow:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit}
+header.top{position:sticky;top:0;z-index:20;background:var(--brand);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+header.top .t{flex:1;min-width:0}
+header.top h1{margin:0;font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.top small{display:flex;align-items:center;gap:6px;font-size:12px;opacity:.85}
+.dot{width:8px;height:8px;border-radius:50%;background:#94a3b8;display:inline-block}
+.dot.on{background:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.25)}
+.dot.off{background:#f87171}
+.ib{background:rgba(255,255,255,.12);border:0;color:#fff;width:38px;height:38px;border-radius:12px;font-size:18px;cursor:pointer}
+main{padding:14px 16px;max-width:760px;margin:0 auto}
+.card{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:14px;margin-bottom:12px;border:1px solid var(--line)}
+.card h2{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.hero{background:linear-gradient(135deg,#0a1646,#14307a 60%,#0f766e);color:#fff;border:0}
+.hero .lbl{font-size:13px;opacity:.8}
+.hero .big{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:2px 0}
+.hero .sub{font-size:13px;opacity:.9;display:flex;gap:12px;flex-wrap:wrap}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600}
+.up{background:rgba(52,211,153,.2);color:#34d399}.dn{background:rgba(248,113,113,.2);color:#f87171}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:var(--shadow)}
+.kpi span{display:block;font-size:12px;color:var(--mut)}
+.kpi b{display:block;font-size:20px;margin-top:2px;letter-spacing:-.01em}
+.kpi.tap{cursor:pointer}
+.good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}.mut{color:var(--mut)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);padding:7px 14px;border-radius:99px;font-size:13px;font-weight:600;cursor:pointer;color:var(--mut)}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+@media (prefers-color-scheme:dark){.chip.on{background:var(--acc);border-color:var(--acc);color:#04201c}}
+.row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);cursor:default}
+.row:last-child{border-bottom:0}
+.row.tap{cursor:pointer}
+.row .m{flex:1;min-width:0}
+.row .m b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .m small{color:var(--mut);font-size:12px}
+.row .r{text-align:right;white-space:nowrap}
+.row .r b{display:block}
+.row .r small{color:var(--mut);font-size:12px}
+.badge{font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;margin-left:6px;vertical-align:1px}
+.b-ret{background:#fee2e2;color:#b91c1c}.b-cr{background:#fef3c7;color:#92400e}.b-ex{background:#fee2e2;color:#b91c1c}.b-soon{background:#fef3c7;color:#92400e}.b-low{background:#e0e7ff;color:#3730a3}
+.seg{display:flex;background:var(--line);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;padding:8px 4px;border-radius:10px;font-weight:600;font-size:13px;color:var(--mut);cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;width:100%}
+.search{margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--mut);font-weight:600;font-size:11px;text-transform:uppercase;padding:6px 4px;border-bottom:1px solid var(--line)}
+td{padding:8px 4px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+nav.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav.bar button{flex:1;border:0;background:none;padding:8px 0 7px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mut);cursor:pointer}
+nav.bar button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav.bar button.on{color:var(--acc)}
+.sheet-bg{position:fixed;inset:0;background:rgba(2,6,23,.55);z-index:50;display:none}
+.sheet-bg.on{display:block}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:6px 16px calc(20px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+.sheet .grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:8px auto 12px}
+.sheet h3{margin:0 0 2px;font-size:18px}
+.empty{text-align:center;color:var(--mut);padding:26px 8px}
+.banner{background:#fef3c7;color:#92400e;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.more{display:block;width:100%;border:1px dashed var(--line);background:none;border-radius:12px;padding:10px;color:var(--mut);font-weight:600;margin-top:8px;cursor:pointer}
+.btn{background:var(--brand);color:#fff;border:0;border-radius:12px;padding:13px 16px;font-weight:700;width:100%;cursor:pointer;font-size:15px}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn[disabled]{opacity:.6}
+.login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:24px;max-width:460px;margin:0 auto}
+.login .logo{width:210px;max-width:70%;height:auto;margin:0 auto 18px;display:block;filter:drop-shadow(0 6px 18px rgba(30,64,175,.25))}
+.login h1,.login p{text-align:center}
+.hlogo{width:40px;height:40px;border-radius:12px;background:#fff;padding:3px;object-fit:contain;flex:none}
+.login h1{margin:0 0 4px;font-size:26px}
+.login p{margin:0 0 18px;color:var(--mut)}
+.login label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:12px 0 5px}
+.err{color:var(--bad);font-size:13px;margin-top:10px;min-height:18px}
+.hint{font-size:12px;color:var(--mut);margin-top:14px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:120px}
+.bars .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.bars .c i{display:block;width:100%;max-width:34px;border-radius:6px 6px 2px 2px;background:var(--acc);min-height:2px}
+.bars .c.today i{background:var(--brand)}
+@media (prefers-color-scheme:dark){.bars .c.today i{background:#818cf8}}
+.bars .c span{font-size:10px;color:var(--mut);margin-top:4px;white-space:nowrap}
+.bars .c em{font-style:normal;font-size:9px;color:var(--mut);margin-bottom:2px;white-space:nowrap}
+.sumrow{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)}
+.sumrow:last-child{border-bottom:0}
+.sumrow.t{font-weight:800;font-size:16px}
+.skel{height:90px;border-radius:16px;background:linear-gradient(90deg,var(--line),var(--card),var(--line));background-size:200% 100%;animation:sk 1.2s infinite;margin-bottom:12px}
+@keyframes sk{to{background-position:-200% 0}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="sheet-bg" id="sbg"><div class="sheet" id="sheet"></div></div>
+
+<script>
+"use strict";
+/* ===== MEGA ERP Owner - read-only live viewer =====
+   Talks to the ERP's built-in server (Setup > Main computer). Only GET /rev and GET /db are used.
+   The app NEVER calls /commit, so it cannot change any data. */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=x=>isFinite(+x)?+x:0;
+const r2=n=>Math.round(num(n)*100)/100;
+function money(n,d){n=num(n);d=d||0;const a=Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});return (n<0?'-':'')+'Rs '+a}
+function short(n){n=num(n);const a=Math.abs(n),s=n<0?'-':'';if(a>=1e7)return s+(a/1e7).toFixed(2)+' Cr';if(a>=1e5)return s+(a/1e5).toFixed(2)+' Lac';if(a>=1e3)return s+(a/1e3).toFixed(1)+'k';return s+Math.round(a)}
+const td=()=>new Date().toISOString().slice(0,10);            /* same "today" as the desktop software */
+const addDays=(k,n)=>{const d=new Date(k+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const dk=s=>String(s&&s.date||'').slice(0,10);
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const dlabel=k=>{const p=k.split('-');return (+p[2])+' '+MON[+p[1]-1]};
+const tlabel=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})};
+const dd=d=>Math.floor((new Date(d)-new Date(td()))/864e5);
+
+/* ---------- connection ---------- */
+const S={conn:null,db:null,rev:-1,ts:0,online:false,tab:'home',rg:{sales:'today',rep:'7d'},cust:{sales:['',''],rep:['','']},
+  stockSeg:'all',q:'',khata:'C',lim:{stock:80,sales:60,khata:80},repTop:'rev',err:'',cached:false};
+let SHOPS=[];try{SHOPS=JSON.parse(localStorage.getItem('mega_shops')||'[]')||[]}catch(e){SHOPS=[]}
+if(!SHOPS.length){try{const o=JSON.parse(localStorage.getItem('mega_conn')||'null');if(o){o.id='s'+Date.now();SHOPS=[o]}}catch(e){}}
+try{const aid=localStorage.getItem('mega_active');S.conn=SHOPS.find(x=>x.id===aid)||SHOPS[0]||null}catch(e){S.conn=SHOPS[0]||null}
+function saveShops(){try{localStorage.setItem('mega_shops',JSON.stringify(SHOPS));localStorage.setItem('mega_active',S.conn?S.conn.id:'')}catch(e){}}
+const SD={};let allTimer=null;
+function startAll(){stopAll();allTimer=setInterval(()=>refreshAll(false),10000)}
+function stopAll(){if(allTimer)clearInterval(allTimer);allTimer=null}
+const baseUrl=c=>{let h=String(c.host||'').trim().replace(/\/+$/,'');if(!/^https?:\/\//i.test(h))h='http://'+h;if(c.port&&!/^https?:\/\/[^/]+:\d+/i.test(h)&&!/^https:\/\//i.test(h))h+=':'+c.port;return h};
+function xf(path,ms,cn){cn=cn||S.conn; /* timeout without AbortSignal (works inside preview sandboxes too) */
+  const to=new Promise((_,rej)=>setTimeout(()=>{const e=new Error('Timeout');e.name='AbortError';rej(e)},ms||10000));
+  return Promise.race([fetch(baseUrl(cn)+path,{headers:{'X-Code':cn.code},cache:'no-store'}),to])}
+async function gunzipText(res){
+  if(typeof DecompressionStream==='undefined')throw new Error('This phone browser is too old (update Chrome).');
+  return await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).text();
+}
+function norm(d){['stock','sales','parties','ledger','users','purch','meds'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});d.cfg=d.cfg&&typeof d.cfg=='object'?d.cfg:{};d.cfg.low=isFinite(+d.cfg.low)?+d.cfg.low:10;d.cfg.exp=isFinite(+d.cfg.exp)?+d.cfg.exp:60;
+  d._p={};d.parties.forEach(p=>d._p[p.id]=p);return d}
+async function pull(cn){
+  const res=await xf('/db',60000,cn);
+  if(res.status===401)throw new Error('Wrong password');if(res.status===429)throw new Error('Too many wrong attempts - wait 1 minute');
+  if(res.status!==200)throw new Error('Server error '+res.status);
+  const rev=+res.headers.get('X-Rev');
+  if(res.headers.get('X-Empty')){return {rev,text:null}}
+  return {rev,text:await gunzipText(res)};
+}
+function apply(rev,text,fromCache){
+  if(text==null){S.db=norm({});}else S.db=norm(JSON.parse(text));
+  S.rev=rev;S.ts=Date.now();S.cached=!!fromCache;
+  if(S.conn&&S.db.cfg&&S.db.cfg.name&&S.conn.name!==S.db.cfg.name){S.conn.name=S.db.cfg.name;saveShops()}
+}
+async function tick(first){
+  const cn=S.conn;if(!cn)return;
+  try{
+    let need=first||S.rev<0;
+    if(!need){const r=await xf('/rev',15000,cn);if(r.status===401)throw new Error('Wrong password');if(r.status===429)throw new Error('Too many wrong attempts - wait 1 minute');const j=await r.json();if(S.conn!==cn)return;need=j.rev!==S.rev}
+    if(need){const p=await pull(cn);if(S.conn!==cn)return;apply(p.rev,p.text,false);if(p.text)idbPut(cn.id,{rev:p.rev,text:p.text,ts:Date.now()})}
+    if(S.conn!==cn)return;
+    S.ts=Date.now();S.online=true;S.err='';
+  }catch(e){if(S.conn!==cn)return;S.online=false;S.err=e.name==='AbortError'?'Timeout - server not reachable':String(e.message||e);if(/Wrong password/.test(S.err)){stopTimer()}}
+  draw();
+}
+let timer=null;
+function startTimer(){stopTimer();timer=setInterval(tick,5000)}
+function stopTimer(){if(timer)clearInterval(timer);timer=null}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.conn){if(S.tab==='all')refreshAll(false);else tick()}});
+
+/* ---------- last-known-data cache (IndexedDB) ---------- */
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('megaerp',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbPut(id,v){try{const d=await idb();d.transaction('k','readwrite').objectStore('k').put(v,'last:'+id)}catch(e){}}
+async function idbGet(id){try{const d=await idb();return await new Promise(res=>{const q=d.transaction('k').objectStore('k').get('last:'+id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}
+
+/* ---------- calculations (same rules as the desktop dashboard) ---------- */
+function inRange(k,r){return k>=r[0]&&k<=r[1]}
+function rangeOf(key,store){const t=td();switch(key){case'today':return[t,t];case'yday':return[addDays(t,-1),addDays(t,-1)];case'7d':return[addDays(t,-6),t];case'30d':return[addDays(t,-29),t];case'month':return[t.slice(0,8)+'01',t];case'custom':{const c=S.cust[store];return[c[0]||t,c[1]||t]}}return[t,t]}
+function salesIn(r){return S.db.sales.filter(s=>inRange(dk(s),r))}
+function agg(list){
+  const a={bills:0,rets:0,gross:0,ret:0,net:0,profit:0,paid:0,disc:0,credit:0};
+  list.forEach(s=>{const t=num(s.total);a.net+=t;a.profit+=num(s.profit);a.paid+=num(s.paid);a.disc+=num(s.disc);
+    if(t<0){a.rets++;a.ret+=-t}else{a.bills++;a.gross+=t;a.credit+=Math.max(0,t-num(s.paid))}});
+  a.margin=a.net>0?a.profit/a.net*100:0;return a}
+function topItems(list){
+  const m={};list.forEach(s=>{const sg=num(s.total)<0?-1:1;(s.items||[]).forEach(i=>{const k=String(i.name||'?');const o=m[k]||(m[k]={name:k,q:0,rev:0,profit:0});const q=num(i.q)*sg;o.q+=q;o.rev+=q*num(i.sp);o.profit+=q*(num(i.sp)-num(i.cp))})});
+  return Object.values(m)}
+function byCashier(list){const m={};list.forEach(s=>{const k=s.by||'-';const o=m[k]||(m[k]={name:k,bills:0,net:0});if(num(s.total)>=0)o.bills++;o.net+=num(s.total)});return Object.values(m).sort((a,b)=>b.net-a.net)}
+function dayRows(r){const m={};salesIn(r).forEach(s=>{const k=dk(s);(m[k]||(m[k]=[])).push(s)});
+  const out=[];for(let k=r[1];k>=r[0];k=addDays(k,-1)){const l=m[k]||[];const a=agg(l);out.push({k,bills:a.bills,net:a.net,profit:a.profit})}return out}
+const bal=id=>r2(S.db.ledger.reduce((a,l)=>l.p==id?a+num(l.a):a,0));
+function balances(){const m={};S.db.ledger.forEach(l=>{m[l.p]=(m[l.p]||0)+num(l.a)});return m}
+function stockStats(){
+  const d=S.db,c=d.cfg;let val=0,retail=0,low=0,soon=0,exp=0;
+  d.stock.forEach(m=>{const q=num(m.qty);val+=q*num(m.cp);retail+=q*num(m.sp);if(q<=c.low)low++;if(q>0){const x=dd(m.exp);if(x<0)exp++;else if(x<=c.exp)soon++}});
+  return{val,retail,low,soon,exp}}
+
+/* ---------- ui helpers ---------- */
+const ICON={
+  home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>',
+  sales:'<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>',
+  stock:'<svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>',
+  khata:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M17 5.5a3 3 0 010 5.5M18 14.8c2 .6 3.3 2.2 3.5 5"/></svg>',
+  rep:'<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>'};
+const TABS=[['home','Home'],['sales','Sales'],['stock','Stock'],['khata','Khata'],['rep','Reports']];
+function chips(opts,cur,act){return '<div class="chips">'+opts.map(o=>`<button class="chip ${cur===o[0]?'on':''}" data-a="${act}" data-v="${o[0]}">${o[1]}</button>`).join('')+'</div>'}
+const RANGES=[['today','Today'],['yday','Yesterday'],['7d','7 days'],['30d','30 days'],['month','This month'],['custom','Custom']];
+function rangeBar(store){
+  const cur=S.rg[store];let h=chips(RANGES,cur,'rg:'+store);
+  if(cur==='custom'){const c=S.cust[store],t=td();h+=`<div style="display:flex;gap:8px;margin-bottom:10px"><input type="date" data-a="cf:${store}" value="${c[0]||t}"><input type="date" data-a="ct:${store}" value="${c[1]||t}"></div>`}
+  return h}
+function bars(rows,opt){ /* rows: [{l,v,hi}] */
+  const mx=Math.max(1,...rows.map(r=>Math.max(0,r.v)));
+  return '<div class="bars">'+rows.map(r=>`<div class="c ${r.hi?'today':''}"><em>${r.v>0?short(r.v):''}</em><i style="height:${Math.max(2,Math.round(Math.max(0,r.v)/mx*88))}px"></i><span>${esc(r.l)}</span></div>`).join('')+'</div>'}
+function sheet(html){$('#sheet').innerHTML='<div class="grab"></div>'+html;$('#sbg').classList.add('on')}
+function closeSheet(){$('#sbg').classList.remove('on')}
+$('#sbg').addEventListener('click',e=>{if(e.target.id==='sbg')closeSheet()});
+
+/* ---------- screens ---------- */
+function loginView(){
+  const c=S.draft||S.conn||{};
+  return `<div class="login">
+    <img class="logo" src="logo.png" alt="MEGA">
+    <h1>MEGA ERP Owner</h1><p>Live sales, profit and stock on your phone.</p>
+    <label>Machine ID (same as your software licence)</label>
+    <input id="lm" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" value="${esc(c.mid||'')}">
+    <label>Password</label>
+    <input id="lc" type="password" autocomplete="off" placeholder="Your app password" value="${esc(c.code||'')}">
+    <div style="display:flex;gap:10px"><div style="flex:2"><label>Computer address</label><input id="lh" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="100.x.x.x or https://name.trycloudflare.com" value="${esc(c.host||'')}"></div>
+    <div style="flex:1"><label>Port</label><input id="lp" inputmode="numeric" placeholder="8765" value="${esc(c.port||'8765')}"></div></div>
+    <div style="margin-top:18px"><button class="btn" id="go" data-a="connect">Connect</button></div>${S.conn?'<div style="margin-top:10px"><button class="btn alt" data-a="canceladd">Cancel</button></div>':''}
+    <div class="err" id="lerr">${esc(S.err)}</div>
+    <div class="hint"><b>Machine ID:</b> software &gt; License page. <b>Password:</b> you choose it yourself on the main computer: MEGA ERP &gt; Setup (Ctrl+Shift+F9) &gt; Main computer &gt; Code. The address and port are shown there too. Outside the shop (any internet): use the Tailscale address (100.x.x.x) or the https link from Cloudflare Tunnel as Computer address. Inside the shop: the Wi-Fi address (192.168.x.x).</div>
+  </div>`}
+function topbar(){
+  const ago=S.ts?Math.max(0,Math.round((Date.now()-S.ts)/1000)):0;
+  const st=S.online?`<span class="dot on"></span>Live &middot; ${tlabel(S.ts)}`:`<span class="dot off"></span>${S.cached?'Offline - last saved data':'Not connected'}`;
+  return `<header class="top"><img class="hlogo" src="logo.png" alt=""><div class="t" data-a="shops" style="cursor:pointer"><h1>${esc(S.tab==='all'?'All shops':((S.db&&S.db.cfg.name)||(S.conn&&S.conn.name)||'MEGA ERP'))} &#9662;</h1><small>${S.tab==='all'?'Compare your shops':st}</small></div>
+    <button class="ib" data-a="refresh" title="Refresh">&#8635;</button><button class="ib" data-a="settings" title="Settings">&#9881;</button></header>`}
+function homeView(){
+  const t=td(),y=addDays(t,-1),A=agg(salesIn([t,t])),B=agg(salesIn([y,y])),ss=stockStats(),bl=balances();
+  let rec=0,pay=0;S.db.parties.forEach(p=>{const b=bl[p.id]||0;if(p.t==='S')pay+=b;else rec+=b});
+  const diff=B.net?(A.net-B.net)/Math.abs(B.net)*100:null;
+  const days=[];for(let i=6;i>=0;i--){const k=addDays(t,-i);days.push({l:i===0?'Today':dlabel(k).split(' ')[0]+' '+dlabel(k).split(' ')[1].slice(0,3),v:agg(salesIn([k,k])).net,hi:i===0})}
+  const todayList=salesIn([t,t]),items=topItems(todayList).sort((a,b)=>b.rev-a.rev).slice(0,5),cash=byCashier(todayList);
+  const hrs={};todayList.forEach(s=>{if(num(s.total)<0)return;const h=new Date(s.date).getHours();hrs[h]=(hrs[h]||0)+num(s.total)});
+  const hk=Object.keys(hrs).map(Number).sort((a,b)=>a-b);
+  const hourRows=hk.length?(()=>{const a=hk[0],b=hk[hk.length-1],o=[];for(let h=a;h<=b;h++)o.push({l:String(h%12||12)+(h<12?'a':'p'),v:hrs[h]||0});return o})():[];
+  return `
+  <div class="card hero"><div class="lbl">Today's net sales</div><div class="big">${money(A.net)}</div>
+    <div class="sub"><span>${A.bills} bills</span>${A.rets?`<span>${A.rets} returns</span>`:''}
+    ${diff===null?'':`<span class="pill ${diff>=0?'up':'dn'}">${diff>=0?'&#9650;':'&#9660;'} ${Math.abs(diff).toFixed(0)}% vs yesterday (${short(B.net)})</span>`}</div></div>
+  <div class="grid">
+    <div class="kpi"><span>Today's profit</span><b class="${A.profit>=0?'good':'bad'}">${money(A.profit)}</b></div>
+    <div class="kpi"><span>Margin</span><b>${A.margin.toFixed(1)}%</b></div>
+    <div class="kpi"><span>Cash received</span><b>${money(A.paid)}</b></div>
+    <div class="kpi"><span>Credit given (udhaar)</span><b class="${A.credit>0?'warn':''}">${money(A.credit)}</b></div>
+    <div class="kpi"><span>Returns</span><b class="${A.ret>0?'bad':''}">${money(A.ret)}</b></div>
+    <div class="kpi"><span>Discount given</span><b>${money(A.disc)}</b></div>
+  </div>
+  <div class="card"><h2>Last 7 days - net sales</h2>${bars(days)}</div>
+  ${hourRows.length>1?`<div class="card"><h2>Today by hour</h2>${bars(hourRows)}</div>`:''}
+  <div class="grid">
+    <div class="kpi tap" data-a="tab" data-v="khata"><span>Customers owe you</span><b>${money(rec)}</b></div>
+    <div class="kpi tap" data-a="tab" data-v="khata" data-k="S"><span>You owe suppliers</span><b>${money(pay)}</b></div>
+    <div class="kpi tap" data-a="stockseg" data-v="low"><span>Low stock items</span><b class="${ss.low?'warn':''}">${ss.low}</b></div>
+    <div class="kpi tap" data-a="stockseg" data-v="exp"><span>Expiring / Expired</span><b><span style="display:inline;font-size:inherit" class="${ss.soon?'warn':''}">${ss.soon}</span> / <span style="display:inline;font-size:inherit" class="${ss.exp?'bad':''}">${ss.exp}</span></b></div>
+  </div>
+  <div class="card"><h2>Stock value</h2><div class="sumrow"><span>At cost</span><b>${money(ss.val)}</b></div><div class="sumrow"><span>At sale price</span><b>${money(ss.retail)}</b></div></div>
+  <div class="card"><h2>Top items today</h2>${items.length?items.map(i=>`<div class="row"><div class="m"><b>${esc(i.name)}</b><small>Qty ${i.q}</small></div><div class="r"><b>${money(i.rev)}</b><small class="${i.profit>=0?'good':'bad'}">profit ${money(i.profit)}</small></div></div>`).join(''):'<div class="empty">No sales yet today.</div>'}</div>
+  ${cash.length?`<div class="card"><h2>Today by cashier</h2>${cash.map(c=>`<div class="row"><div class="m"><b>${esc(c.name)}</b><small>${c.bills} bills</small></div><div class="r"><b>${money(c.net)}</b></div></div>`).join('')}</div>`:''}`}
+function salesView(){
+  const r=rangeOf(S.rg.sales,'sales'),list=salesIn(r).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))),A=agg(list),q=S.q.trim().toLowerCase();
+  const f=q?list.filter(s=>('#'+s.no+' '+(s.cn||'cash')+' '+(s.by||'')).toLowerCase().includes(q)):list;
+  const shown=f.slice(0,S.lim.sales);
+  return rangeBar('sales')+`
+  <div class="grid"><div class="kpi"><span>Net sales</span><b>${money(A.net)}</b></div><div class="kpi"><span>Profit</span><b class="${A.profit>=0?'good':'bad'}">${money(A.profit)}</b></div>
+  <div class="kpi"><span>Bills</span><b>${A.bills}${A.rets?` <small class="mut">+${A.rets} ret</small>`:''}</b></div><div class="kpi"><span>Credit given</span><b>${money(A.credit)}</b></div></div>
+  <input class="search" data-a="q" placeholder="Search bill no, customer, cashier" value="${esc(S.q)}">
+  <div class="card" style="padding:4px 14px">${shown.length?shown.map(s=>{const ret=num(s.total)<0,cr=!ret&&num(s.total)-num(s.paid)>0.5;
+    return `<div class="row tap" data-a="bill" data-v="${esc(s.no)}"><div class="m"><b>#${esc(s.no)} &middot; ${esc(s.cn||'Cash sale')}${ret?'<span class="badge b-ret">RETURN</span>':''}${cr?'<span class="badge b-cr">CREDIT</span>':''}</b><small>${r[0]!==r[1]?dlabel(dk(s))+', ':''}${tlabel(s.date)} &middot; ${esc(s.by||'')} &middot; ${(s.items||[]).length} items</small></div><div class="r"><b class="${ret?'bad':''}">${money(s.total)}</b><small class="${num(s.profit)>=0?'good':'bad'}">${money(s.profit)}</small></div></div>`}).join('')+(f.length>shown.length?`<button class="more" data-a="more" data-v="sales">Show more (${f.length-shown.length})</button>`:''):'<div class="empty">No bills in this period.</div>'}</div>`}
+function billSheet(no){
+  const s=S.db.sales.find(x=>String(x.no)===String(no));if(!s)return;
+  const ret=num(s.total)<0;
+  sheet(`<h3>Bill #${esc(s.no)} ${ret?'<span class="badge b-ret">RETURN</span>':''}</h3><div class="mut" style="margin-bottom:10px">${dlabel(dk(s))} ${tlabel(s.date)} &middot; ${esc(s.by||'')} &middot; ${esc(s.cn||'Cash sale')}${s.rm?' &middot; '+esc(s.rm):''}</div>
+  <div class="card"><table><tr><th>Item</th><th class="n">Qty</th><th class="n">Price</th><th class="n">Amount</th></tr>
+  ${(s.items||[]).map(i=>`<tr><td>${esc(i.name)}</td><td class="n">${num(i.q)}</td><td class="n">${r2(i.sp).toFixed(2)}</td><td class="n">${r2(num(i.q)*num(i.sp)).toFixed(2)}</td></tr>`).join('')}</table></div>
+  <div class="card">${num(s.disc)?`<div class="sumrow"><span>Discount</span><span>${money(s.disc,2)}</span></div>`:''}${num(s.misc)?`<div class="sumrow"><span>Misc</span><span>${money(s.misc,2)}</span></div>`:''}
+  <div class="sumrow t"><span>Total</span><span>${money(s.total,2)}</span></div><div class="sumrow"><span>Paid</span><span>${money(s.paid,2)}</span></div>
+  <div class="sumrow"><span>Profit</span><b class="${num(s.profit)>=0?'good':'bad'}">${money(s.profit,2)}</b></div></div>`)}
+function stockView(){
+  const c=S.db.cfg,ss=stockStats(),q=S.q.trim().toLowerCase();
+  let list=S.db.stock.filter(m=>{const x=num(m.qty);switch(S.stockSeg){case'low':return x<=c.low;case'soon':return x>0&&dd(m.exp)>=0&&dd(m.exp)<=c.exp;case'exp':return x>0&&dd(m.exp)<0}return true});
+  if(q)list=list.filter(m=>(String(m.name)+' '+String(m.batch||'')+' '+String(m.gen||'')+' '+String(m.mf||'')).toLowerCase().includes(q));
+  if(S.stockSeg==='soon'||S.stockSeg==='exp')list.sort((a,b)=>String(a.exp).localeCompare(String(b.exp)));else if(S.stockSeg==='low')list.sort((a,b)=>num(a.qty)-num(b.qty));else list.sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  const shown=list.slice(0,S.lim.stock);
+  const qty=m=>{const p=num(m.pk),x=num(m.qty);return p>1?`${Math.floor(x/p)} pk${x%p?' + '+(x%p):''}`:String(x)};
+  return `<div class="grid"><div class="kpi"><span>Stock value (cost)</span><b>${money(ss.val)}</b></div><div class="kpi"><span>At sale price</span><b>${money(ss.retail)}</b></div></div>
+  <div class="seg">${[['all','All'],['low','Low ('+ss.low+')'],['soon','Expiring ('+ss.soon+')'],['exp','Expired ('+ss.exp+')']].map(o=>`<button class="${S.stockSeg===o[0]?'on':''}" data-a="stockseg" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>
+  <input class="search" data-a="q" placeholder="Search medicine, batch, company" value="${esc(S.q)}">
+  <div class="card" style="padding:4px 14px">${shown.length?shown.map(m=>{const x=num(m.qty),e=x>0?dd(m.exp):999;
+    return `<div class="row"><div class="m"><b>${esc(m.name)}${e<0?'<span class="badge b-ex">EXPIRED</span>':e<=c.exp?'<span class="badge b-soon">'+e+'d</span>':''}${x<=c.low?'<span class="badge b-low">LOW</span>':''}</b><small>${esc(m.batch||'-')} &middot; Exp ${esc(String(m.exp||'').slice(0,10))}${m.mf?' &middot; '+esc(m.mf):''}</small></div><div class="r"><b>${qty(m)}</b><small>${money(m.sp,2)} / unit</small></div></div>`}).join('')+(list.length>shown.length?`<button class="more" data-a="more" data-v="stock">Show more (${list.length-shown.length})</button>`:''):'<div class="empty">Nothing here.</div>'}</div>`}
+function khataView(){
+  const bl=balances(),q=S.q.trim().toLowerCase(),isS=S.khata==='S';
+  let tot=0;const list=S.db.parties.filter(p=>(p.t==='S')===isS).map(p=>({p,b:r2(bl[p.id]||0)})).filter(x=>Math.abs(x.b)>=0.01);
+  list.forEach(x=>tot+=x.b);
+  const f=(q?list.filter(x=>(x.p.name||'').toLowerCase().includes(q)||String(x.p.ph||'').includes(q)):list).sort((a,b)=>b.b-a.b);
+  const shown=f.slice(0,S.lim.khata);
+  return `<div class="seg"><button class="${!isS?'on':''}" data-a="khata" data-v="C">Customers</button><button class="${isS?'on':''}" data-a="khata" data-v="S">Suppliers</button></div>
+  <div class="grid"><div class="kpi"><span>${isS?'You owe suppliers':'Customers owe you'}</span><b class="${isS?'bad':'warn'}">${money(tot)}</b></div><div class="kpi"><span>${isS?'Suppliers':'Customers'} with balance</span><b>${list.length}</b></div></div>
+  <input class="search" data-a="q" placeholder="Search name or phone" value="${esc(S.q)}">
+  <div class="card" style="padding:4px 14px">${shown.length?shown.map(x=>`<div class="row tap" data-a="party" data-v="${esc(x.p.id)}"><div class="m"><b>${esc(x.p.name)}</b><small>${esc(x.p.ph||'')}</small></div><div class="r"><b class="${x.b>0?(isS?'bad':'warn'):'good'}">${money(x.b)}</b></div></div>`).join('')+(f.length>shown.length?`<button class="more" data-a="more" data-v="khata">Show more (${f.length-shown.length})</button>`:''):'<div class="empty">No pending balance.</div>'}</div>`}
+function partySheet(id){
+  const p=S.db._p[id];if(!p)return;let run=0;
+  const rows=S.db.ledger.filter(l=>l.p==id).sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(l=>{run+=num(l.a);return{l,run}}).reverse();
+  sheet(`<h3>${esc(p.name)}</h3><div class="mut" style="margin-bottom:10px">${esc(p.ph||'')} &middot; Balance <b class="${run>0?'warn':'good'}">${money(run)}</b></div>
+  <div class="card" style="padding:4px 14px">${rows.slice(0,100).map(x=>`<div class="row"><div class="m"><b>${esc(x.l.n||'')}</b><small>${dlabel(dk(x.l))}</small></div><div class="r"><b class="${num(x.l.a)>0?'':'good'}">${num(x.l.a)>0?'+':''}${money(x.l.a)}</b><small>bal ${money(x.run)}</small></div></div>`).join('')||'<div class="empty">No entries.</div>'}</div>`)}
+function repView(){
+  const r=rangeOf(S.rg.rep,'rep'),list=salesIn(r),A=agg(list),days=dayRows(r),pur=S.db.purch.filter(p=>inRange(dk(p),r));
+  const purTot=pur.reduce((a,p)=>a+num(p.total),0);
+  const items=topItems(list).sort((a,b)=>S.repTop==='profit'?b.profit-a.profit:b.rev-a.rev).slice(0,15),cash=byCashier(list);
+  const chart=days.length<=31?bars(days.slice().reverse().map(d=>({l:d.k.slice(8),v:d.net,hi:d.k===td()}))):'';
+  return rangeBar('rep')+`
+  <div class="card"><h2>Profit &amp; loss</h2>
+    <div class="sumrow"><span>Gross sales (${A.bills} bills)</span><span>${money(A.gross)}</span></div>
+    <div class="sumrow"><span>Returns (${A.rets})</span><span class="bad">-${money(A.ret).replace('Rs ','Rs ')}</span></div>
+    <div class="sumrow t"><span>Net sales</span><span>${money(A.net)}</span></div>
+    <div class="sumrow"><span>Cost of goods &amp; adjustments</span><span>${money(A.net-A.profit)}</span></div>
+    <div class="sumrow t"><span>Profit</span><span class="${A.profit>=0?'good':'bad'}">${money(A.profit)}</span></div>
+    <div class="sumrow"><span>Margin</span><span>${A.margin.toFixed(1)}%</span></div>
+    <div class="sumrow"><span>Cash received</span><span>${money(A.paid)}</span></div>
+    <div class="sumrow"><span>Credit given</span><span>${money(A.credit)}</span></div>
+    <div class="sumrow"><span>Discount given</span><span>${money(A.disc)}</span></div>
+    <div class="sumrow"><span>Purchases (${pur.length})</span><span>${money(purTot)}</span></div></div>
+  ${chart?`<div class="card"><h2>Net sales by day</h2>${bars(days.slice().reverse().map(d=>({l:d.k.slice(8),v:d.net,hi:d.k===td()})))}</div>`:''}
+  <div class="card"><h2>Day-wise</h2><table><tr><th>Date</th><th class="n">Bills</th><th class="n">Net sales</th><th class="n">Profit</th></tr>${days.slice(0,62).map(d=>`<tr><td>${dlabel(d.k)}</td><td class="n">${d.bills}</td><td class="n">${money(d.net)}</td><td class="n ${d.profit>=0?'good':'bad'}">${money(d.profit)}</td></tr>`).join('')}</table></div>
+  <div class="card"><h2>Top items</h2><div class="seg"><button class="${S.repTop==='rev'?'on':''}" data-a="top" data-v="rev">By sales</button><button class="${S.repTop==='profit'?'on':''}" data-a="top" data-v="profit">By profit</button></div>
+    ${items.length?items.map(i=>`<div class="row"><div class="m"><b>${esc(i.name)}</b><small>Qty ${i.q}</small></div><div class="r"><b>${money(S.repTop==='profit'?i.profit:i.rev)}</b><small>${S.repTop==='profit'?'sales '+money(i.rev):'profit '+money(i.profit)}</small></div></div>`).join(''):'<div class="empty">No sales in this period.</div>'}</div>
+  ${cash.length?`<div class="card"><h2>By cashier</h2>${cash.map(c=>`<div class="row"><div class="m"><b>${esc(c.name)}</b><small>${c.bills} bills</small></div><div class="r"><b>${money(c.net)}</b></div></div>`).join('')}</div>`:''}
+  ${pur.length?`<div class="card"><h2>Purchases</h2>${pur.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,30).map(p=>{const sp=S.db._p[p.sid];return `<div class="row"><div class="m"><b>#${esc(p.no)} &middot; ${esc(sp?sp.name:'Supplier')}</b><small>${dlabel(dk(p))} &middot; ${(p.items||[]).length} items</small></div><div class="r"><b>${money(p.total)}</b><small>paid ${money(p.paid)}</small></div></div>`}).join('')}</div>`:''}`}
+function settingsSheet(){
+  const c=S.conn||{};
+  sheet(`<h3>Settings</h3><div class="mut" style="margin-bottom:12px">Machine ID ${esc((S.conn&&S.conn.mid)||'-')} ${S.conn&&S.conn.verified?'<b class="good">&#10003; verified</b>':'<b class="warn">(not verified - update the software to v150)</b>'}<br>Server ${esc(S.conn?baseUrl(S.conn):'-')} &middot; revision ${S.rev}</div>
+  <div class="card"><h2>Theme</h2><div class="seg"><button data-a="theme" data-v="auto">Auto</button><button data-a="theme" data-v="light">Light</button><button data-a="theme" data-v="dark">Dark</button></div></div>
+  <div class="card"><h2>App update</h2><div class="mut" style="margin-bottom:8px">${esc(otaInfo())}</div><button class="btn alt" data-a="otacheck">Check for updates</button></div>
+  <button class="btn" data-a="shops" style="margin-bottom:10px">Switch / add shop</button>
+  <button class="btn alt" data-a="relogin" style="margin-bottom:10px">Change Machine ID / password</button>
+  <button class="btn alt" data-a="logout">Disconnect this shop</button>
+  <div class="hint">This app only reads data. It cannot change sales, stock or anything else in the software.</div>`)}
+
+/* ---------- multiple shops ---------- */
+const ALLR=[['today','Today'],['yday','Yesterday'],['7d','7 days'],['30d','30 days'],['month','This month']];
+const shopName=s=>s.name||s.mid||'Shop';
+function shopsSheet(){
+  const rows=SHOPS.map(s=>{const on=S.conn&&S.conn.id===s.id;return `<div class="row tap" data-a="switch" data-v="${esc(s.id)}"><div class="m"><b>${on?'&#10003; ':''}${esc(shopName(s))}</b><small>${esc(s.host)}</small></div><div class="r"><button class="chip" data-a="rmshop" data-v="${esc(s.id)}">Remove</button></div></div>`}).join('');
+  sheet(`<h3>My shops</h3>${SHOPS.length>1?'<button class="btn" data-a="allshops" style="margin-bottom:10px">All shops - compare sales</button>':''}<div class="card" style="padding:4px 14px;margin-bottom:10px">${rows||'<div class="empty">No shop yet.</div>'}</div><button class="btn alt" data-a="addshop">+ Add another shop</button>`)}
+function switchShop(id){
+  const s=SHOPS.find(x=>x.id===id);if(!s)return;
+  closeSheet();stopTimer();stopAll();S.conn=s;S.db=null;S.rev=-1;S.err='';S.online=false;S.cached=false;S.tab='home';S.q='';S.adding=false;S.draft=null;S.view='';saveShops();draw();window.scrollTo(0,0);
+  idbGet(s.id).then(c=>{if(S.conn!==s||S.db)return;if(c&&c.text){try{apply(c.rev,c.text,true);S.rev=-1;draw()}catch(e){}}});
+  tick(true);startTimer()}
+function removeShop(id){
+  const s=SHOPS.find(x=>x.id===id);if(!s)return;
+  if(!confirm('Remove "'+shopName(s)+'" from this app?'))return;
+  SHOPS=SHOPS.filter(x=>x.id!==id);delete SD[id];
+  if(S.conn&&S.conn.id===id){stopTimer();S.db=null;S.rev=-1;
+    if(SHOPS.length){switchShop(SHOPS[0].id)}else{S.conn=null;S.view='login';S.draft=null;S.adding=false;saveShops();closeSheet();draw()}}
+  else{saveShops();shopsSheet()}}
+async function loadShop(sh,force){
+  const d=SD[sh.id]||(SD[sh.id]={});
+  try{
+    let need=force||d.rev==null;
+    if(!need){const r=await xf('/rev',15000,sh);if(r.status===401)throw new Error('Wrong password');const j=await r.json();need=j.rev!==d.rev}
+    if(need){
+      const res=await xf('/db',60000,sh);
+      if(res.status===401)throw new Error('Wrong password');
+      if(res.status!==200)throw new Error('Server error '+res.status);
+      d.rev=+res.headers.get('X-Rev');
+      if(res.headers.get('X-Empty')){d.sales=[]}
+      else{const db=JSON.parse(await gunzipText(res));
+        d.sales=(Array.isArray(db.sales)?db.sales:[]).map(x=>({date:x.date,total:x.total,profit:x.profit,paid:x.paid,disc:x.disc}));
+        if(db.cfg&&db.cfg.name){d.name=db.cfg.name;if(sh.name!==db.cfg.name){sh.name=db.cfg.name;saveShops()}}}}
+    d.ok=true;d.err='';d.ts=Date.now();
+  }catch(e){d.ok=false;d.err=e.name==='AbortError'?'Not reachable (timeout)':String(e.message||e)}
+}
+async function refreshAll(force){
+  if(S.tab!=='all')return;
+  await Promise.all(SHOPS.map(sh=>loadShop(sh,force)));
+  if(S.tab==='all')draw()}
+function allView(){
+  const key=S.rg.all||'today',r=rangeOf(key,'all');
+  const T={net:0,bills:0,profit:0};let ok=0;
+  const cards=SHOPS.map(s=>{const d=SD[s.id]||{};let body;
+    if(d.sales){const a=agg(d.sales.filter(x=>inRange(dk(x),r)));T.net+=a.net;T.bills+=a.bills;T.profit+=a.profit;ok++;
+      body=`<div style="font-size:24px;font-weight:800;margin:2px 0">${money(a.net)}</div><small class="mut">${a.bills} bills &middot; profit ${money(a.profit)} &middot; cash ${money(a.paid)}</small>`}
+    else body=`<small class="mut">${d.err?'No data yet':'Loading...'}</small>`;
+    const st=d.ok?'<span class="dot on"></span> Live '+tlabel(d.ts):(d.err?'<span class="dot off"></span> '+(d.sales?'Offline - last data. ':'')+esc(d.err):'<span class="dot"></span> Connecting...');
+    return `<div class="card" data-a="switch" data-v="${esc(s.id)}" style="cursor:pointer"><h2>${esc(d.name||shopName(s))}</h2>${body}<div class="mut" style="margin-top:6px;font-size:12px">${st}</div></div>`}).join('');
+  const lbl=(ALLR.find(x=>x[0]===key)||ALLR[0])[1];
+  return chips(ALLR,key,'rg:all')+`<div class="card hero"><div class="lbl">All shops - ${esc(lbl)}</div><div class="big">${money(T.net)}</div><div class="sub"><span>${T.bills} bills</span><span>Profit ${money(T.profit)}</span><span>${ok}/${SHOPS.length} shops</span></div></div>`+cards+`<div class="hint">Tap a shop to open it.</div>`}
+
+/* ---------- render ---------- */
+function draw(){
+  const app=$('#app');
+  if(!S.conn||S.view==='login'){app.innerHTML=loginView();return}
+  const keep=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.a==='q';
+  const sy=window.scrollY;let body;
+  if(S.tab==='all')body=allView();
+  else if(!S.db)body=S.err?`<div class="card"><div class="empty"><b class="bad">Cannot connect</b><br>${esc(S.err)}<br><br><button class="btn" data-a="refresh">Try again</button><br><br><button class="btn alt" data-a="relogin">Change Machine ID / password</button></div></div>`:'<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+  else{
+    const warn=!S.online&&S.err?`<div class="banner">${S.cached?'Showing last saved data. ':''}Server not reachable: ${esc(S.err)}</div>`:'';
+    body=warn+({home:homeView,sales:salesView,stock:stockView,khata:khataView,rep:repView}[S.tab])()}
+  app.innerHTML=topbar()+'<main>'+body+'</main><nav class="bar">'+TABS.map(t=>`<button class="${S.tab===t[0]?'on':''}" data-a="tab" data-v="${t[0]}">${ICON[t[0]]}${t[1]}</button>`).join('')+'</nav>';
+  if(keep){const i=document.querySelector('[data-a="q"]');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
+  window.scrollTo(0,sy);
+}
+function setTab(t){const was=S.tab==='all';S.tab=t;S.q='';S.lim={stock:80,sales:60,khata:80};draw();window.scrollTo(0,0);if(was&&t!=='all'){stopAll();startTimer();tick()}}
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]');if(!el||el.tagName==='INPUT')return;
+  const a=el.dataset.a,v=el.dataset.v;
+  if(a==='tab'){closeSheet();if(el.dataset.k)S.khata=el.dataset.k;setTab(v)}
+  else if(a.startsWith('rg:')){S.rg[a.slice(3)]=v;S.lim.sales=60;draw()}
+  else if(a==='stockseg'){S.stockSeg=v;S.tab='stock';S.q='';S.lim.stock=80;draw();window.scrollTo(0,0)}
+  else if(a==='khata'){S.khata=v;S.q='';draw()}
+  else if(a==='top'){S.repTop=v;draw()}
+  else if(a==='more'){S.lim[v]+=100;draw()}
+  else if(a==='bill')billSheet(v);
+  else if(a==='party')partySheet(v);
+  else if(a==='refresh'){if(S.tab==='all')refreshAll(true);else tick(true)}
+  else if(a==='settings'){settingsSheet();markTheme()}
+  else if(a==='theme'){setTheme(v);markTheme()}
+  else if(a==='relogin'){closeSheet();S.adding=false;S.draft=null;S.view='login';stopTimer();draw()}
+  else if(a==='logout'){closeSheet();removeShop(S.conn&&S.conn.id)}
+  else if(a==='shops'){shopsSheet()}
+  else if(a==='switch')switchShop(v);
+  else if(a==='rmshop')removeShop(v);
+  else if(a==='addshop'){closeSheet();stopTimer();stopAll();S.adding=true;S.draft={port:'8765'};S.view='login';draw()}
+  else if(a==='canceladd'){S.adding=false;S.draft=null;S.view='';draw();if(S.tab==='all'){refreshAll(false);startAll()}else{startTimer();tick()}}
+  else if(a==='allshops'){closeSheet();stopTimer();S.tab='all';S.rg.all=S.rg.all||'today';draw();window.scrollTo(0,0);refreshAll(true);startAll()}
+  else if(a==='otacheck')otaCheck(el);
+  else if(a==='connect')connect();
+});
+document.addEventListener('input',e=>{const el=e.target;if(!el.dataset||!el.dataset.a)return;
+  if(el.dataset.a==='q'){S.q=el.value;draw()}});
+document.addEventListener('change',e=>{const el=e.target,a=el.dataset&&el.dataset.a;if(!a)return;
+  if(a.startsWith('cf:')){S.cust[a.slice(3)][0]=el.value;draw()}else if(a.startsWith('ct:')){S.cust[a.slice(3)][1]=el.value;draw()}});
+const nid=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+async function connect(){
+  const mid=$('#lm').value.trim().toUpperCase(),host=$('#lh').value.trim(),port=$('#lp').value.trim(),code=$('#lc').value.trim(),b=$('#go'),er=$('#lerr');
+  if(!mid||!host||!code){er.textContent='Enter Machine ID, password and computer address.';return}
+  const old=S.conn;S.draft={mid,host,port,code};const ex=SHOPS.find(x=>nid(x.mid)===nid(mid));const prev=S.adding?ex:(old&&old.id?old:ex);const nc={id:prev?prev.id:'s'+Date.now(),mid,host,port,code,name:prev?prev.name:''};S.conn=nc;b.disabled=true;b.textContent='Connecting...';er.textContent='';
+  try{
+    const r=await xf('/ping',30000,nc);
+    if(r.status===401)throw new Error('Wrong password');
+    if(r.status===429)throw new Error('Too many wrong attempts. Wait 1 minute and try again.');
+    if(r.status!==200)throw new Error('Server error '+r.status);
+    const j=await r.json();
+    if(j.mid){if(nid(j.mid)!==nid(mid))throw new Error('This computer is not Machine ID '+mid+'. Check the ID in the software License page.');S.conn.verified=true}
+    else S.conn.verified=false;
+    const si=SHOPS.findIndex(x=>x.id===nc.id);if(si>=0)SHOPS[si]=nc;else SHOPS.push(nc);saveShops();
+    S.adding=false;S.draft=null;S.view='';S.db=null;S.rev=-1;S.err='';S.tab='home';draw();await tick(true);startTimer();
+  }catch(e){S.err=e.name==='AbortError'?'No answer in 30 seconds. Open Tailscale once, then try Connect again. Check the software is open on the main computer.':(/Failed to fetch|NetworkError|Load failed/i.test(e.message)?'Cannot reach the computer. Check the address, port, internet, and that the software is running.':e.message);
+    S.conn=old;S.view='login';draw()}
+}
+/* theme */
+function setTheme(t){try{localStorage.setItem('mega_theme',t)}catch(e){}applyTheme(t)}
+function applyTheme(t){const r=document.documentElement;if(t==='light'||t==='dark')r.setAttribute('data-theme',t);else r.removeAttribute('data-theme')}
+function markTheme(){let t='auto';try{t=localStorage.getItem('mega_theme')||'auto'}catch(e){}document.querySelectorAll('[data-a="theme"]').forEach(b=>b.classList.toggle('on',b.dataset.v===t))}
+try{applyTheme(localStorage.getItem('mega_theme')||'auto')}catch(e){}
+/* ---------- auto-update (works with the loader in index.html) ---------- */
+function okOta(){try{window.__otaOk&&window.__otaOk()}catch(e){}}
+function otaInfo(){try{const i=window.__otaInfo&&window.__otaInfo();if(!i)return 'Auto-update not available';return 'Version '+String(i.hash).split('-')[0].toUpperCase()+(i.last?' - checked '+tlabel(new Date(+i.last).toISOString()):'')}catch(e){return ''}}
+async function otaCheck(btn){
+  if(!window.__otaCheckNow){btn.textContent='Not available';return}
+  btn.disabled=true;btn.textContent='Checking...';
+  const r=await window.__otaCheckNow();
+  if(r==='updated')return; /* page restarts itself */
+  btn.disabled=false;btn.textContent=r==='latest'?'You have the latest version \u2713':'Could not check - no internet';
+}
+/* boot */
+(async function(){
+  if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&location.hostname!=='localhost'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+  if(!S.conn){S.view='login';draw();okOta();return}
+  draw();okOta();
+  const c=await idbGet(S.conn.id);if(c&&c.text){try{apply(c.rev,c.text,true);S.rev=-1;draw()}catch(e){}}
+  await tick(true);startTimer();
+})();
+</script>
+</body>
+</html>
