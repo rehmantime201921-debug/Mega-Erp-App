@@ -96,9 +96,16 @@ window.__otaOk=function(){ls(K.fail,null)};
 window.__otaInfo=function(){return {hash:running.hash,fromCache:running.fromCache,last:ls(K.last)}};
 window.__otaCheckNow=function(){return check().then(function(r){if(r==="updated")restart();return r})};
 
+/* document.open() is ignored while this page is still being parsed, so the new app
+   would be appended under the splash text. Always wait until parsing has finished. */
+function whenParsed(fn){
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(fn,0)});
+  else setTimeout(fn,0);
+}
 function run(html,fromCache){
   running={hash:hash(html),fromCache:fromCache};
   document.open();document.write(html);document.close();
+  var b=document.getElementById("boot");if(b&&b.parentNode)b.parentNode.removeChild(b);
   setTimeout(afterBoot,0);
 }
 
@@ -106,7 +113,7 @@ var cached=ls(K.html);
 if(cached){
   ls(K.fail,String(fails+1));
   running.hash=ls(K.hash)||hash(cached);
-  run(cached,true);
+  whenParsed(function(){run(cached,true)});
 }else{
   fetch("app.html",{cache:"no-store"})
     .then(function(r){return r.text()})
