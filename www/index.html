@@ -136,19 +136,25 @@ const dd=d=>Math.floor((new Date(d)-new Date(td()))/864e5);
 /* ---------- connection ---------- */
 const S={conn:null,db:null,rev:-1,ts:0,online:false,tab:'home',rg:{sales:'today',rep:'7d'},cust:{sales:['',''],rep:['','']},
   stockSeg:'all',q:'',khata:'C',lim:{stock:80,sales:60,khata:80},repTop:'rev',err:'',cached:false};
-try{S.conn=JSON.parse(localStorage.getItem('mega_conn')||'null')}catch(e){}
+let SHOPS=[];try{SHOPS=JSON.parse(localStorage.getItem('mega_shops')||'[]')||[]}catch(e){SHOPS=[]}
+if(!SHOPS.length){try{const o=JSON.parse(localStorage.getItem('mega_conn')||'null');if(o){o.id='s'+Date.now();SHOPS=[o]}}catch(e){}}
+try{const aid=localStorage.getItem('mega_active');S.conn=SHOPS.find(x=>x.id===aid)||SHOPS[0]||null}catch(e){S.conn=SHOPS[0]||null}
+function saveShops(){try{localStorage.setItem('mega_shops',JSON.stringify(SHOPS));localStorage.setItem('mega_active',S.conn?S.conn.id:'')}catch(e){}}
+const SD={};let allTimer=null;
+function startAll(){stopAll();allTimer=setInterval(()=>refreshAll(false),10000)}
+function stopAll(){if(allTimer)clearInterval(allTimer);allTimer=null}
 const baseUrl=c=>{let h=String(c.host||'').trim().replace(/\/+$/,'');if(!/^https?:\/\//i.test(h))h='http://'+h;if(c.port&&!/^https?:\/\/[^/]+:\d+/i.test(h)&&!/^https:\/\//i.test(h))h+=':'+c.port;return h};
-function xf(path,ms){ /* timeout without AbortSignal (works inside preview sandboxes too) */
+function xf(path,ms,cn){cn=cn||S.conn; /* timeout without AbortSignal (works inside preview sandboxes too) */
   const to=new Promise((_,rej)=>setTimeout(()=>{const e=new Error('Timeout');e.name='AbortError';rej(e)},ms||10000));
-  return Promise.race([fetch(baseUrl(S.conn)+path,{headers:{'X-Code':S.conn.code},cache:'no-store'}),to])}
+  return Promise.race([fetch(baseUrl(cn)+path,{headers:{'X-Code':cn.code},cache:'no-store'}),to])}
 async function gunzipText(res){
   if(typeof DecompressionStream==='undefined')throw new Error('This phone browser is too old (update Chrome).');
   return await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).text();
 }
 function norm(d){['stock','sales','parties','ledger','users','purch','meds'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});d.cfg=d.cfg&&typeof d.cfg=='object'?d.cfg:{};d.cfg.low=isFinite(+d.cfg.low)?+d.cfg.low:10;d.cfg.exp=isFinite(+d.cfg.exp)?+d.cfg.exp:60;
   d._p={};d.parties.forEach(p=>d._p[p.id]=p);return d}
-async function pull(){
-  const res=await xf('/db',60000);
+async function pull(cn){
+  const res=await xf('/db',60000,cn);
   if(res.status===401)throw new Error('Wrong password');if(res.status===429)throw new Error('Too many wrong attempts - wait 1 minute');
   if(res.status!==200)throw new Error('Server error '+res.status);
   const rev=+res.headers.get('X-Rev');
@@ -158,26 +164,28 @@ async function pull(){
 function apply(rev,text,fromCache){
   if(text==null){S.db=norm({});}else S.db=norm(JSON.parse(text));
   S.rev=rev;S.ts=Date.now();S.cached=!!fromCache;
+  if(S.conn&&S.db.cfg&&S.db.cfg.name&&S.conn.name!==S.db.cfg.name){S.conn.name=S.db.cfg.name;saveShops()}
 }
 async function tick(first){
-  if(!S.conn)return;
+  const cn=S.conn;if(!cn)return;
   try{
     let need=first||S.rev<0;
-    if(!need){const r=await xf('/rev',6000);if(r.status===401)throw new Error('Wrong password');if(r.status===429)throw new Error('Too many wrong attempts - wait 1 minute');const j=await r.json();need=j.rev!==S.rev}
-    if(need){const p=await pull();apply(p.rev,p.text,false);if(p.text)idbPut({rev:p.rev,text:p.text,ts:Date.now()})}
+    if(!need){const r=await xf('/rev',15000,cn);if(r.status===401)throw new Error('Wrong password');if(r.status===429)throw new Error('Too many wrong attempts - wait 1 minute');const j=await r.json();if(S.conn!==cn)return;need=j.rev!==S.rev}
+    if(need){const p=await pull(cn);if(S.conn!==cn)return;apply(p.rev,p.text,false);if(p.text)idbPut(cn.id,{rev:p.rev,text:p.text,ts:Date.now()})}
+    if(S.conn!==cn)return;
     S.ts=Date.now();S.online=true;S.err='';
-  }catch(e){S.online=false;S.err=e.name==='AbortError'?'Timeout - server not reachable':String(e.message||e);if(/Wrong password/.test(S.err)){stopTimer()}}
+  }catch(e){if(S.conn!==cn)return;S.online=false;S.err=e.name==='AbortError'?'Timeout - server not reachable':String(e.message||e);if(/Wrong password/.test(S.err)){stopTimer()}}
   draw();
 }
 let timer=null;
 function startTimer(){stopTimer();timer=setInterval(tick,5000)}
 function stopTimer(){if(timer)clearInterval(timer);timer=null}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.conn)tick()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.conn){if(S.tab==='all')refreshAll(false);else tick()}});
 
 /* ---------- last-known-data cache (IndexedDB) ---------- */
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('megaerp',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
-async function idbPut(v){try{const d=await idb();d.transaction('k','readwrite').objectStore('k').put(v,'last')}catch(e){}}
-async function idbGet(){try{const d=await idb();return await new Promise(res=>{const q=d.transaction('k').objectStore('k').get('last');q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}
+async function idbPut(id,v){try{const d=await idb();d.transaction('k','readwrite').objectStore('k').put(v,'last:'+id)}catch(e){}}
+async function idbGet(id){try{const d=await idb();return await new Promise(res=>{const q=d.transaction('k').objectStore('k').get('last:'+id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}
 
 /* ---------- calculations (same rules as the desktop dashboard) ---------- */
 function inRange(k,r){return k>=r[0]&&k<=r[1]}
@@ -224,7 +232,7 @@ $('#sbg').addEventListener('click',e=>{if(e.target.id==='sbg')closeSheet()});
 
 /* ---------- screens ---------- */
 function loginView(){
-  const c=S.conn||{};
+  const c=S.draft||S.conn||{};
   return `<div class="login">
     <img class="logo" src="logo.png" alt="MEGA">
     <h1>MEGA ERP Owner</h1><p>Live sales, profit and stock on your phone.</p>
@@ -234,14 +242,14 @@ function loginView(){
     <input id="lc" type="password" autocomplete="off" placeholder="Your app password" value="${esc(c.code||'')}">
     <div style="display:flex;gap:10px"><div style="flex:2"><label>Computer address</label><input id="lh" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="100.x.x.x or https://name.trycloudflare.com" value="${esc(c.host||'')}"></div>
     <div style="flex:1"><label>Port</label><input id="lp" inputmode="numeric" placeholder="8765" value="${esc(c.port||'8765')}"></div></div>
-    <div style="margin-top:18px"><button class="btn" id="go" data-a="connect">Connect</button></div>
+    <div style="margin-top:18px"><button class="btn" id="go" data-a="connect">Connect</button></div>${S.conn?'<div style="margin-top:10px"><button class="btn alt" data-a="canceladd">Cancel</button></div>':''}
     <div class="err" id="lerr">${esc(S.err)}</div>
     <div class="hint"><b>Machine ID:</b> software &gt; License page. <b>Password:</b> you choose it yourself on the main computer: MEGA ERP &gt; Setup (Ctrl+Shift+F9) &gt; Main computer &gt; Code. The address and port are shown there too. Outside the shop (any internet): use the Tailscale address (100.x.x.x) or the https link from Cloudflare Tunnel as Computer address. Inside the shop: the Wi-Fi address (192.168.x.x).</div>
   </div>`}
 function topbar(){
   const ago=S.ts?Math.max(0,Math.round((Date.now()-S.ts)/1000)):0;
   const st=S.online?`<span class="dot on"></span>Live &middot; ${tlabel(S.ts)}`:`<span class="dot off"></span>${S.cached?'Offline - last saved data':'Not connected'}`;
-  return `<header class="top"><img class="hlogo" src="logo.png" alt=""><div class="t"><h1>${esc((S.db&&S.db.cfg.name)||'MEGA ERP')}</h1><small>${st}</small></div>
+  return `<header class="top"><img class="hlogo" src="logo.png" alt=""><div class="t" data-a="shops" style="cursor:pointer"><h1>${esc(S.tab==='all'?'All shops':((S.db&&S.db.cfg.name)||(S.conn&&S.conn.name)||'MEGA ERP'))} &#9662;</h1><small>${S.tab==='all'?'Compare your shops':st}</small></div>
     <button class="ib" data-a="refresh" title="Refresh">&#8635;</button><button class="ib" data-a="settings" title="Settings">&#9881;</button></header>`}
 function homeView(){
   const t=td(),y=addDays(t,-1),A=agg(salesIn([t,t])),B=agg(salesIn([y,y])),ss=stockStats(),bl=balances();
@@ -348,9 +356,61 @@ function settingsSheet(){
   const c=S.conn||{};
   sheet(`<h3>Settings</h3><div class="mut" style="margin-bottom:12px">Machine ID ${esc((S.conn&&S.conn.mid)||'-')} ${S.conn&&S.conn.verified?'<b class="good">&#10003; verified</b>':'<b class="warn">(not verified - update the software to v150)</b>'}<br>Server ${esc(S.conn?baseUrl(S.conn):'-')} &middot; revision ${S.rev}</div>
   <div class="card"><h2>Theme</h2><div class="seg"><button data-a="theme" data-v="auto">Auto</button><button data-a="theme" data-v="light">Light</button><button data-a="theme" data-v="dark">Dark</button></div></div>
+  <button class="btn" data-a="shops" style="margin-bottom:10px">Switch / add shop</button>
   <button class="btn alt" data-a="relogin" style="margin-bottom:10px">Change Machine ID / password</button>
-  <button class="btn alt" data-a="logout">Disconnect</button>
+  <button class="btn alt" data-a="logout">Disconnect this shop</button>
   <div class="hint">This app only reads data. It cannot change sales, stock or anything else in the software.</div>`)}
+
+/* ---------- multiple shops ---------- */
+const ALLR=[['today','Today'],['yday','Yesterday'],['7d','7 days'],['30d','30 days'],['month','This month']];
+const shopName=s=>s.name||s.mid||'Shop';
+function shopsSheet(){
+  const rows=SHOPS.map(s=>{const on=S.conn&&S.conn.id===s.id;return `<div class="row tap" data-a="switch" data-v="${esc(s.id)}"><div class="m"><b>${on?'&#10003; ':''}${esc(shopName(s))}</b><small>${esc(s.host)}</small></div><div class="r"><button class="chip" data-a="rmshop" data-v="${esc(s.id)}">Remove</button></div></div>`}).join('');
+  sheet(`<h3>My shops</h3>${SHOPS.length>1?'<button class="btn" data-a="allshops" style="margin-bottom:10px">All shops - compare sales</button>':''}<div class="card" style="padding:4px 14px;margin-bottom:10px">${rows||'<div class="empty">No shop yet.</div>'}</div><button class="btn alt" data-a="addshop">+ Add another shop</button>`)}
+function switchShop(id){
+  const s=SHOPS.find(x=>x.id===id);if(!s)return;
+  closeSheet();stopTimer();stopAll();S.conn=s;S.db=null;S.rev=-1;S.err='';S.online=false;S.cached=false;S.tab='home';S.q='';S.adding=false;S.draft=null;S.view='';saveShops();draw();window.scrollTo(0,0);
+  idbGet(s.id).then(c=>{if(S.conn!==s||S.db)return;if(c&&c.text){try{apply(c.rev,c.text,true);S.rev=-1;draw()}catch(e){}}});
+  tick(true);startTimer()}
+function removeShop(id){
+  const s=SHOPS.find(x=>x.id===id);if(!s)return;
+  if(!confirm('Remove "'+shopName(s)+'" from this app?'))return;
+  SHOPS=SHOPS.filter(x=>x.id!==id);delete SD[id];
+  if(S.conn&&S.conn.id===id){stopTimer();S.db=null;S.rev=-1;
+    if(SHOPS.length){switchShop(SHOPS[0].id)}else{S.conn=null;S.view='login';S.draft=null;S.adding=false;saveShops();closeSheet();draw()}}
+  else{saveShops();shopsSheet()}}
+async function loadShop(sh,force){
+  const d=SD[sh.id]||(SD[sh.id]={});
+  try{
+    let need=force||d.rev==null;
+    if(!need){const r=await xf('/rev',15000,sh);if(r.status===401)throw new Error('Wrong password');const j=await r.json();need=j.rev!==d.rev}
+    if(need){
+      const res=await xf('/db',60000,sh);
+      if(res.status===401)throw new Error('Wrong password');
+      if(res.status!==200)throw new Error('Server error '+res.status);
+      d.rev=+res.headers.get('X-Rev');
+      if(res.headers.get('X-Empty')){d.sales=[]}
+      else{const db=JSON.parse(await gunzipText(res));
+        d.sales=(Array.isArray(db.sales)?db.sales:[]).map(x=>({date:x.date,total:x.total,profit:x.profit,paid:x.paid,disc:x.disc}));
+        if(db.cfg&&db.cfg.name){d.name=db.cfg.name;if(sh.name!==db.cfg.name){sh.name=db.cfg.name;saveShops()}}}}
+    d.ok=true;d.err='';d.ts=Date.now();
+  }catch(e){d.ok=false;d.err=e.name==='AbortError'?'Not reachable (timeout)':String(e.message||e)}
+}
+async function refreshAll(force){
+  if(S.tab!=='all')return;
+  await Promise.all(SHOPS.map(sh=>loadShop(sh,force)));
+  if(S.tab==='all')draw()}
+function allView(){
+  const key=S.rg.all||'today',r=rangeOf(key,'all');
+  const T={net:0,bills:0,profit:0};let ok=0;
+  const cards=SHOPS.map(s=>{const d=SD[s.id]||{};let body;
+    if(d.sales){const a=agg(d.sales.filter(x=>inRange(dk(x),r)));T.net+=a.net;T.bills+=a.bills;T.profit+=a.profit;ok++;
+      body=`<div style="font-size:24px;font-weight:800;margin:2px 0">${money(a.net)}</div><small class="mut">${a.bills} bills &middot; profit ${money(a.profit)} &middot; cash ${money(a.paid)}</small>`}
+    else body=`<small class="mut">${d.err?'No data yet':'Loading...'}</small>`;
+    const st=d.ok?'<span class="dot on"></span> Live '+tlabel(d.ts):(d.err?'<span class="dot off"></span> '+(d.sales?'Offline - last data. ':'')+esc(d.err):'<span class="dot"></span> Connecting...');
+    return `<div class="card" data-a="switch" data-v="${esc(s.id)}" style="cursor:pointer"><h2>${esc(d.name||shopName(s))}</h2>${body}<div class="mut" style="margin-top:6px;font-size:12px">${st}</div></div>`}).join('');
+  const lbl=(ALLR.find(x=>x[0]===key)||ALLR[0])[1];
+  return chips(ALLR,key,'rg:all')+`<div class="card hero"><div class="lbl">All shops - ${esc(lbl)}</div><div class="big">${money(T.net)}</div><div class="sub"><span>${T.bills} bills</span><span>Profit ${money(T.profit)}</span><span>${ok}/${SHOPS.length} shops</span></div></div>`+cards+`<div class="hint">Tap a shop to open it.</div>`}
 
 /* ---------- render ---------- */
 function draw(){
@@ -358,7 +418,8 @@ function draw(){
   if(!S.conn||S.view==='login'){app.innerHTML=loginView();return}
   const keep=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.a==='q';
   const sy=window.scrollY;let body;
-  if(!S.db)body=S.err?`<div class="card"><div class="empty"><b class="bad">Cannot connect</b><br>${esc(S.err)}<br><br><button class="btn" data-a="refresh">Try again</button><br><br><button class="btn alt" data-a="relogin">Change Machine ID / password</button></div></div>`:'<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+  if(S.tab==='all')body=allView();
+  else if(!S.db)body=S.err?`<div class="card"><div class="empty"><b class="bad">Cannot connect</b><br>${esc(S.err)}<br><br><button class="btn" data-a="refresh">Try again</button><br><br><button class="btn alt" data-a="relogin">Change Machine ID / password</button></div></div>`:'<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
   else{
     const warn=!S.online&&S.err?`<div class="banner">${S.cached?'Showing last saved data. ':''}Server not reachable: ${esc(S.err)}</div>`:'';
     body=warn+({home:homeView,sales:salesView,stock:stockView,khata:khataView,rep:repView}[S.tab])()}
@@ -366,7 +427,7 @@ function draw(){
   if(keep){const i=document.querySelector('[data-a="q"]');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
   window.scrollTo(0,sy);
 }
-function setTab(t){S.tab=t;S.q='';S.lim={stock:80,sales:60,khata:80};draw();window.scrollTo(0,0)}
+function setTab(t){const was=S.tab==='all';S.tab=t;S.q='';S.lim={stock:80,sales:60,khata:80};draw();window.scrollTo(0,0);if(was&&t!=='all'){stopAll();startTimer();tick()}}
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-a]');if(!el||el.tagName==='INPUT')return;
   const a=el.dataset.a,v=el.dataset.v;
@@ -378,11 +439,17 @@ document.addEventListener('click',e=>{
   else if(a==='more'){S.lim[v]+=100;draw()}
   else if(a==='bill')billSheet(v);
   else if(a==='party')partySheet(v);
-  else if(a==='refresh'){tick(true)}
+  else if(a==='refresh'){if(S.tab==='all')refreshAll(true);else tick(true)}
   else if(a==='settings'){settingsSheet();markTheme()}
   else if(a==='theme'){setTheme(v);markTheme()}
-  else if(a==='relogin'){closeSheet();S.view='login';stopTimer();draw()}
-  else if(a==='logout'){closeSheet();stopTimer();try{localStorage.removeItem('mega_conn')}catch(x){}S.conn=null;S.db=null;S.rev=-1;S.view='login';draw()}
+  else if(a==='relogin'){closeSheet();S.adding=false;S.draft=null;S.view='login';stopTimer();draw()}
+  else if(a==='logout'){closeSheet();removeShop(S.conn&&S.conn.id)}
+  else if(a==='shops'){shopsSheet()}
+  else if(a==='switch')switchShop(v);
+  else if(a==='rmshop')removeShop(v);
+  else if(a==='addshop'){closeSheet();stopTimer();stopAll();S.adding=true;S.draft={port:'8765'};S.view='login';draw()}
+  else if(a==='canceladd'){S.adding=false;S.draft=null;S.view='';draw();if(S.tab==='all'){refreshAll(false);startAll()}else{startTimer();tick()}}
+  else if(a==='allshops'){closeSheet();stopTimer();S.tab='all';S.rg.all=S.rg.all||'today';draw();window.scrollTo(0,0);refreshAll(true);startAll()}
   else if(a==='connect')connect();
 });
 document.addEventListener('input',e=>{const el=e.target;if(!el.dataset||!el.dataset.a)return;
@@ -393,19 +460,19 @@ const nid=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 async function connect(){
   const mid=$('#lm').value.trim().toUpperCase(),host=$('#lh').value.trim(),port=$('#lp').value.trim(),code=$('#lc').value.trim(),b=$('#go'),er=$('#lerr');
   if(!mid||!host||!code){er.textContent='Enter Machine ID, password and computer address.';return}
-  S.conn={mid,host,port,code};b.disabled=true;b.textContent='Connecting...';er.textContent='';
+  const old=S.conn;S.draft={mid,host,port,code};const ex=SHOPS.find(x=>nid(x.mid)===nid(mid));const prev=S.adding?ex:(old&&old.id?old:ex);const nc={id:prev?prev.id:'s'+Date.now(),mid,host,port,code,name:prev?prev.name:''};S.conn=nc;b.disabled=true;b.textContent='Connecting...';er.textContent='';
   try{
-    const r=await xf('/ping',8000);
+    const r=await xf('/ping',30000,nc);
     if(r.status===401)throw new Error('Wrong password');
     if(r.status===429)throw new Error('Too many wrong attempts. Wait 1 minute and try again.');
     if(r.status!==200)throw new Error('Server error '+r.status);
     const j=await r.json();
     if(j.mid){if(nid(j.mid)!==nid(mid))throw new Error('This computer is not Machine ID '+mid+'. Check the ID in the software License page.');S.conn.verified=true}
     else S.conn.verified=false;
-    try{localStorage.setItem('mega_conn',JSON.stringify(S.conn))}catch(x){}
-    S.view='';S.db=null;S.rev=-1;S.err='';draw();await tick(true);startTimer();
-  }catch(e){S.err=e.name==='AbortError'?'Cannot reach the computer. Is the software open on the main computer, and is Tailscale/Tunnel running (if you are outside the shop)?':(/Failed to fetch|NetworkError|Load failed/i.test(e.message)?'Cannot reach the computer. Check the address, port, internet, and that the software is running.':e.message);
-    S.view='login';draw()}
+    const si=SHOPS.findIndex(x=>x.id===nc.id);if(si>=0)SHOPS[si]=nc;else SHOPS.push(nc);saveShops();
+    S.adding=false;S.draft=null;S.view='';S.db=null;S.rev=-1;S.err='';S.tab='home';draw();await tick(true);startTimer();
+  }catch(e){S.err=e.name==='AbortError'?'No answer in 30 seconds. Open Tailscale once, then try Connect again. Check the software is open on the main computer.':(/Failed to fetch|NetworkError|Load failed/i.test(e.message)?'Cannot reach the computer. Check the address, port, internet, and that the software is running.':e.message);
+    S.conn=old;S.view='login';draw()}
 }
 /* theme */
 function setTheme(t){try{localStorage.setItem('mega_theme',t)}catch(e){}applyTheme(t)}
@@ -417,7 +484,7 @@ try{applyTheme(localStorage.getItem('mega_theme')||'auto')}catch(e){}
   if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&location.hostname!=='localhost'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
   if(!S.conn){S.view='login';draw();return}
   draw();
-  const c=await idbGet();if(c&&c.text){try{apply(c.rev,c.text,true);S.rev=-1;draw()}catch(e){}}
+  const c=await idbGet(S.conn.id);if(c&&c.text){try{apply(c.rev,c.text,true);S.rev=-1;draw()}catch(e){}}
   await tick(true);startTimer();
 })();
 </script>
