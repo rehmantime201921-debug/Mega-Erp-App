@@ -1,0 +1,41 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.megaerp.scan'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.megaerp.scan'
+        minSdk 24
+        targetSdk 34
+        versionCode 3
+        versionName '1.2'
+    }
+
+    // Same key on every build, so a phone accepts each new APK as an update of the installed app.
+    signingConfigs {
+        mega {
+            storeFile file('mega-scan.jks')
+            storePassword 'megascan2026'
+            keyAlias 'mega'
+            keyPassword 'megascan2026'
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.mega
+        }
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.mega
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
