@@ -118,6 +118,16 @@ nav.bar button.on{color:var(--acc);box-shadow:inset 0 2px 0 var(--acc)}
 .skel{height:90px;border-radius:8px;background:linear-gradient(90deg,var(--line),var(--card),var(--line));background-size:200% 100%;animation:sk 1.2s infinite;margin-bottom:12px}
 @keyframes sk{to{background-position:-200% 0}}
 
+/* ===== QR scan to connect ===== */
+.or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:12.5px;margin:16px 0 2px}
+.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+#scan{position:fixed;inset:0;z-index:200;background:#000;display:none;flex-direction:column}
+#scan.on{display:flex}
+#scan video{flex:1;min-height:0;width:100%;object-fit:cover}
+#scan .frame{position:absolute;left:50%;top:50%;width:64vmin;height:64vmin;transform:translate(-50%,-50%);border:2px solid #fff;border-radius:8px;box-shadow:0 0 0 100vmax rgba(0,0,0,.5);pointer-events:none}
+#scan .sc-top{position:absolute;left:0;right:0;top:0;padding:calc(14px + env(safe-area-inset-top)) 16px 12px;color:#fff;font-size:16px;font-weight:600;background:rgba(0,0,0,.5)}
+#scan .sc-bot{position:absolute;left:0;right:0;bottom:0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));background:rgba(0,0,0,.5);text-align:center}
+#scan .sc-bot p{margin:0 0 12px;color:#fff;font-size:14px;min-height:20px}
 /* ===== MEGA ERP startup splash ===== */
 #splash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;color:#fff;
   background:#0c1946;
@@ -161,6 +171,9 @@ nav.bar button.on{color:var(--acc);box-shadow:inset 0 2px 0 var(--acc)}
 <div class="c">&copy; 2026 All rights reserved</div>
 </div></div>
 <div id="app"></div>
+<div id="scan"><video id="scanv" playsinline muted autoplay></video><div class="frame"></div>
+<div class="sc-top">Scan the QR code</div>
+<div class="sc-bot"><p id="scanm"></p><button class="btn alt" data-a="scanclose">Cancel</button></div></div>
 <div class="sheet-bg" id="sbg"><div class="sheet" id="sheet"></div></div>
 
 <script>
@@ -291,6 +304,8 @@ function loginView(){
   return `<div class="login">
     <img class="logo" src="logo.png" alt="MEGA">
     <h1>MEGA ERP Owner</h1><p>Live sales, profit and stock on your phone.</p>
+    <button class="btn" data-a="scanqr">Scan QR code to connect</button>
+    <div class="or">or type the details</div>
     <label>Machine ID (same as your software licence)</label>
     <input id="lm" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" value="${esc(c.mid||'')}">
     <label>Password</label>
@@ -300,7 +315,7 @@ function loginView(){
     <div style="margin-top:18px"><button class="btn" id="go" data-a="connect">Connect</button></div>${S.conn?'<div style="margin-top:10px"><button class="btn alt" data-a="canceladd">Cancel</button></div>':''}
     <div class="err" id="lerr">${esc(S.err)}</div>
     <div class="hint" style="text-align:center;margin:0 0 6px">App update no. ${APP_VERSION}</div>
-    <div class="hint"><b>Machine ID:</b> software &gt; License page. <b>Password:</b> you choose it yourself on the main computer: MEGA ERP &gt; Setup (Ctrl+Shift+F9) &gt; Main computer &gt; Code. The address and port are shown there too. Outside the shop (any internet): use the Tailscale address (100.x.x.x) or the https link from Cloudflare Tunnel as Computer address. Inside the shop: the Wi-Fi address (192.168.x.x).</div>
+    <div class="hint"><b>Easiest:</b> tap Scan QR code and scan the QR made for this app (MEGA-Connect-QR page on the main computer). It fills everything and connects.<br><br><b>Machine ID:</b> software &gt; License page. <b>Password:</b> you choose it yourself on the main computer: MEGA ERP &gt; Setup (Ctrl+Shift+F9) &gt; Main computer &gt; Code. The address and port are shown there too. Outside the shop (any internet): use the Tailscale address (100.x.x.x) or the https link from Cloudflare Tunnel as Computer address. Inside the shop: the Wi-Fi address (192.168.x.x).</div>
   </div>`}
 function topbar(){
   const ago=S.ts?Math.max(0,Math.round((Date.now()-S.ts)/1000)):0;
@@ -511,6 +526,8 @@ document.addEventListener('click',e=>{
   else if(a==='allshops'){closeSheet();stopTimer();S.tab='all';S.rg.all=S.rg.all||'today';draw();window.scrollTo(0,0);refreshAll(true);startAll()}
   else if(a==='otacheck')otaCheck(el);
   else if(a==='connect')connect();
+  else if(a==='scanqr')scanOpen();
+  else if(a==='scanclose')scanClose();
 });
 document.addEventListener('input',e=>{const el=e.target;if(!el.dataset||!el.dataset.a)return;
   if(el.dataset.a==='q'){S.q=el.value;draw()}});
@@ -534,13 +551,58 @@ async function connect(){
   }catch(e){S.err=e.name==='AbortError'?'No answer in 30 seconds. Open Tailscale once, then try Connect again. Check the software is open on the main computer.':(/Failed to fetch|NetworkError|Load failed/i.test(e.message)?'Cannot reach the computer. Check the address, port, internet, and that the software is running.':e.message);
     S.conn=old;S.view='login';draw()}
 }
+/* ---------- QR connect: scan the QR from the computer, fill the form and connect ---------- */
+/* QR text: megaerp://connect?m=MACHINE-ID&c=PASSWORD&h=ADDRESS&p=PORT   (JSON {"m","c","h","p"} also works) */
+function parseQr(t){
+  t=String(t||'').trim();let o=null;
+  try{
+    if(/^megaerp:\/\//i.test(t)){const i=t.indexOf('?');if(i>0){const q=new URLSearchParams(t.slice(i+1));o={m:q.get('m'),c:q.get('c'),h:q.get('h'),p:q.get('p')}}}
+    else if(t.charAt(0)==='{'){const j=JSON.parse(t);o={m:j.m||j.mid,c:j.c||j.code,h:j.h||j.host,p:j.p||j.port}}
+  }catch(e){o=null}
+  if(!o||!o.m||!o.c||!o.h)return null;
+  return{mid:String(o.m).trim().toUpperCase(),code:String(o.c),host:String(o.h).trim(),port:String(o.p||'8765').trim()};
+}
+let scanStream=null,scanTimer=0,scanBusy=false;
+function scanClose(){
+  clearInterval(scanTimer);scanTimer=0;
+  if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}
+  const v=$('#scanv');if(v)v.srcObject=null;
+  const e=$('#scan');if(e)e.classList.remove('on');
+}
+function scanMsg(t,bad){const m=$('#scanm');if(m){m.textContent=t;m.style.color=bad?'#ffb4ab':'#fff'}}
+function loadZx(ok,fail){if(window.ZXing){ok();return}const s=document.createElement('script');s.src='zxing.min.js';s.onload=ok;s.onerror=fail;document.head.appendChild(s)}
+function scanOpen(){
+  const er=$('#lerr');if(er)er.textContent='';
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){if(er)er.textContent='The camera is not available. Type the details instead.';return}
+  loadZx(()=>{
+    navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false}).then(st=>{
+      scanStream=st;const v=$('#scanv');v.srcObject=st;if(v.play)v.play();
+      $('#scan').classList.add('on');scanMsg('Point the camera at the QR code on the computer');
+      const Z=window.ZXing,h=new Map();h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.QR_CODE]);h.set(Z.DecodeHintType.TRY_HARDER,true);
+      const rd=new Z.MultiFormatReader();rd.setHints(h);const cv=document.createElement('canvas');
+      scanTimer=setInterval(()=>{
+        if(!v.videoWidth||scanBusy)return;
+        const w=Math.min(v.videoWidth,800),hh=Math.round(v.videoHeight*w/v.videoWidth);cv.width=w;cv.height=hh;
+        cv.getContext('2d').drawImage(v,0,0,w,hh);
+        let t='';try{const r=rd.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(cv))));t=(r&&r.getText())||''}catch(e){return}
+        if(!t)return;
+        const p=parseQr(t);
+        if(!p){scanMsg('This QR code is not made for MEGA ERP Owner. Use the QR from the MEGA-Connect-QR page.',true);return}
+        scanBusy=true;scanClose();
+        $('#lm').value=p.mid;$('#lc').value=p.code;$('#lh').value=p.host;$('#lp').value=p.port;
+        connect().then(()=>{scanBusy=false},()=>{scanBusy=false});
+      },200);
+    }).catch(e=>{if(er)er.textContent='Camera is not allowed ('+((e&&e.name)||'error')+'). Allow the camera for this app in the phone settings, or type the details.'})
+  },()=>{if(er)er.textContent='QR scanning needs the newest app. Install the newest APK once, or type the details.'});
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)scanClose()});
 /* theme */
 function setTheme(t){try{localStorage.setItem('mega_theme',t)}catch(e){}applyTheme(t)}
 function applyTheme(t){const r=document.documentElement;if(t==='light'||t==='dark')r.setAttribute('data-theme',t);else r.removeAttribute('data-theme')}
 function markTheme(){let t='auto';try{t=localStorage.getItem('mega_theme')||'auto'}catch(e){}document.querySelectorAll('[data-a="theme"]').forEach(b=>b.classList.toggle('on',b.dataset.v===t))}
 try{applyTheme(localStorage.getItem('mega_theme')||'auto')}catch(e){}
 /* ---------- auto-update (works with the loader in index.html) ---------- */
-const APP_VERSION='1.6',APP_DATE='9 Dec 2026'; /* bump on every new app.html */
+const APP_VERSION='1.7',APP_DATE='9 Dec 2026'; /* bump on every new app.html */
 function okOta(){try{window.__otaOk&&window.__otaOk()}catch(e){}}
 function otaInfo(){const v='Update no. '+APP_VERSION+' ('+APP_DATE+')';try{const i=window.__otaInfo&&window.__otaInfo();return v+(i&&i.last?' - last checked '+tlabel(new Date(+i.last).toISOString()):'')}catch(e){return v}}
 async function otaCheck(btn){
