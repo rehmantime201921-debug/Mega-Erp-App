@@ -558,9 +558,18 @@ function parseQr(t){
   try{
     if(/^megaerp:\/\//i.test(t)){const i=t.indexOf('?');if(i>0){const q=new URLSearchParams(t.slice(i+1));o={m:q.get('m'),c:q.get('c'),h:q.get('h'),p:q.get('p')}}}
     else if(t.charAt(0)==='{'){const j=JSON.parse(t);o={m:j.m||j.mid,c:j.c||j.code,h:j.h||j.host,p:j.p||j.port}}
+    else if(/^MEGA1\|/.test(t)){const a=t.split('|');let cd=a[3]||'';try{cd=decodeURIComponent(cd)}catch(e){}o={m:a[1],p:a[2],c:cd,h:a[4]}}
   }catch(e){o=null}
   if(!o||!o.m||!o.c||!o.h)return null;
   return{mid:String(o.m).trim().toUpperCase(),code:String(o.c),host:String(o.h).trim(),port:String(o.p||'8765').trim()};
+}
+/* QR may hold several addresses (Wi-Fi, LAN, Tailscale...): try each one, use the first that answers /ping */
+async function pickHost(p){
+  const list=String(p.host||'').split(',').map(x=>x.trim()).filter(Boolean);
+  if(list.length<2)return list[0]||p.host;
+  const er=$('#lerr');if(er)er.textContent='Finding the computer...';
+  const tries=list.map(h=>xf('/ping',4000,{host:h,port:p.port,code:p.code}).then(r=>{if(r.status===200||r.status===401||r.status===429)return h;throw 0}));
+  try{return await (Promise.any?Promise.any(tries):Promise.race(tries))}catch(e){return list[0]}
 }
 let scanStream=null,scanTimer=0,scanBusy=false;
 function scanClose(){
@@ -590,7 +599,7 @@ function scanOpen(){
         if(!p){scanMsg('This QR code is not made for MEGA ERP Owner. Use the QR from the MEGA-Connect-QR page.',true);return}
         scanBusy=true;scanClose();
         $('#lm').value=p.mid;$('#lc').value=p.code;$('#lh').value=p.host;$('#lp').value=p.port;
-        connect().then(()=>{scanBusy=false},()=>{scanBusy=false});
+        pickHost(p).then(h=>{$('#lh').value=h;return connect()}).then(()=>{scanBusy=false},()=>{scanBusy=false});
       },200);
     }).catch(e=>{if(er)er.textContent='Camera is not allowed ('+((e&&e.name)||'error')+'). Allow the camera for this app in the phone settings, or type the details.'})
   },()=>{if(er)er.textContent='QR scanning needs the newest app. Install the newest APK once, or type the details.'});
